@@ -7,55 +7,71 @@ popup_gap = 14
 popup_autohide = true
 icon_theme = "Tela-dark"
 
-[[start]]
-type = "custom"
-name = "launcher"
-class = "launcher"
-tooltip = "Applications"
-
-[[start.bar]]
-type = "button"
-label = ""
-on_click = "!vicinae toggle"
+# app is a label, not a script module: ironbar keeps one watch-mode script
+# module per command, so only one monitor's bar would update.
+# Modules sharing a pill carry pill-l / pill-m / pill-r; a group must start and end
+# on a module that is always visible.
 
 [[start]]
-type = "clock"
-name = "time"
-format = " %H:%M"
-format_popup = "%H:%M"
-
-[[start]]
-type = "clock"
-name = "date"
-format = " %a %d %b"
-format_popup = "%A, %d %B %Y"
-
-[[center]]
 type = "workspaces"
 all_monitors = false
 sort = "index"
 hidden = ["special:magic"]
+class = "pill"
 
-[center.name_map]
+[start.name_map]
 6 = "1"
 7 = "2"
 8 = "3"
 9 = "4"
 10 = "5"
 
+[[start]]
+type = "label"
+class = "stats pill-l"
+label = "{{2000:~/.config/ironbar/stats.sh cpu}}"
+tooltip = "{{5000:~/.config/ironbar/stats.sh cpu-tip}}"
+
+[[start]]
+type = "label"
+class = "stats pill-m"
+label = "{{2000:~/.config/ironbar/stats.sh ram}}"
+tooltip = "{{5000:~/.config/ironbar/stats.sh ram-tip}}"
+
+[[start]]
+type = "label"
+class = "stats pill-r"
+label = "{{2000:~/.config/ironbar/stats.sh gpu}}"
+tooltip = "{{5000:~/.config/ironbar/stats.sh gpu-tip}}"
+
+[[center]]
+type = "focused"
+class = "pill-l"
+show_title = false
+icon_size = 18
+
+[[center]]
+type = "label"
+name = "app"
+class = "pill-r"
+label = "{{watch:~/.config/ironbar/app.sh}}"
+
 [[end]]
 type = "tray"
 icon_size = 14
+class = "pill"
 
 [[end]]
 type = "network_manager"
 icon_size = 16
 types_whitelist = ["ethernet", "wifi"]
 on_click_left = "hyprctl dispatch \"hl.dsp.exec_cmd('nm-connection-editor')\""
+class = "pill-l"
 
 [[end]]
 type = "bluetooth"
 icon_size = 16
+class = "pill-m"
 
 [end.format]
 not_found = ""
@@ -65,19 +81,9 @@ connected = ""
 connected_battery = ""
 
 [[end]]
-type = "volume"
-format = "{icon} {percentage}%"
-mute_format = "{icon} {percentage}%"
-show_sources = false
-popup_orientation = "vertical"
-truncate_popup = { mode = "end", max_length = 24 }
-tooltip = "Volume · right-click for pavucontrol"
-on_click_right = "hyprctl dispatch \"hl.dsp.exec_cmd('pavucontrol')\""
-
-[[end]]
 type = "custom"
 name = "brightness"
-class = "brightness"
+class = "brightness pill-m"
 show_if = "~/.config/ironbar/brightness.sh has 1"
 
 [[end.bar]]
@@ -167,12 +173,39 @@ on_change = "!~/.config/ironbar/brightness.sh set 2 ${0%.*}"
 type = "battery"
 format = "{percentage}%"
 show_if = "find /sys/class/power_supply -maxdepth 1 -name 'BAT*' -print -quit | grep -q ."
+class = "pill-m"
+
+[[end]]
+type = "volume"
+format = "{icon} {percentage}%"
+mute_format = "{icon} {percentage}%"
+show_sources = false
+popup_orientation = "vertical"
+truncate_popup = { mode = "end", max_length = 24 }
+tooltip = "Volume · right-click for pavucontrol"
+on_click_right = "hyprctl dispatch \"hl.dsp.exec_cmd('pavucontrol')\""
+class = "pill-r"
+
+[[end]]
+type = "clock"
+name = "time"
+format = " %H:%M"
+format_popup = "%H:%M"
+class = "pill-l"
+
+[[end]]
+type = "clock"
+name = "date"
+format = " %a %d %b"
+format_popup = "%A, %d %B %Y"
+class = "pill-r"
 
 [[end]]
 type = "notifications"
 show_count = false
 tooltip = "Notifications · right-click toggles DND"
 on_click_right = "swaync-client --toggle-dnd --skip-wait"
+class = "pill-l"
 
 [end.icons]
 closed_none = ""
@@ -185,7 +218,7 @@ open_dnd = ""
 [[end]]
 type = "custom"
 name = "power"
-class = "power"
+class = "power pill-r"
 
 [[end.bar]]
 type = "button"

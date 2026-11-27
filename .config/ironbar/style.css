@@ -31,36 +31,51 @@ tooltip label {
     font-size: 12px;
 }
 
-/* ---------- islands ---------- */
+/* ---------- pills ---------- */
+/* Each module is a pill, or a segment of one (pill-l / pill-m / pill-r). */
 
-#bar #start,
-#bar #center,
-#bar #end {
-    min-height: 40px;
+#bar .pill,
+#bar .pill-l,
+#bar .pill-m,
+#bar .pill-r {
+    min-height: 36px;
     border: 2px solid @outline_variant;
-    border-radius: 14px;
     background: @background;
     color: @on_background;
 }
 
-#bar #start {
+#bar .pill {
     padding: 0 12px;
+    border-radius: 14px;
 }
 
-#bar #center {
-    padding: 0 9px;
+#bar .pill-l {
+    padding-left: 8px;
+    border-right: none;
+    border-radius: 14px 0 0 14px;
 }
 
-#bar #end {
-    padding: 0 8px;
+#bar .pill-m {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
 }
 
-#bar #start > * + * {
-    margin-left: 10px;
+#bar .pill-r {
+    padding-right: 8px;
+    border-left: none;
+    border-radius: 0 14px 14px 0;
 }
 
-#bar #end > * + * {
-    margin-left: 2px;
+#bar #start .pill,
+#bar #start .pill-r,
+#bar #end .pill,
+#bar #end .pill-r {
+    margin-right: 8px;
+}
+
+#bar #end #power {
+    margin-right: 0;
 }
 
 button {
@@ -110,9 +125,8 @@ switch:checked slider {
     background: @on_primary;
 }
 
-/* ---------- launcher and power: target is 26x26, not full-height ---------- */
+/* ---------- power: target is 26x26, not full-height ---------- */
 
-#launcher button,
 #power button {
     min-width: 26px;
     min-height: 26px;
@@ -120,19 +134,6 @@ switch:checked slider {
     margin-bottom: 7px;
     padding: 0;
     border-radius: 8px;
-}
-
-#launcher button {
-    background: @primary_container;
-    color: @on_primary_container;
-}
-
-#launcher button:hover {
-    background: @primary;
-    color: @on_primary;
-}
-
-#power button {
     background: @error;
     color: @on_error;
 }
@@ -159,17 +160,37 @@ switch:checked slider {
 }
 
 #date {
-    margin-top: 8px;
-    margin-bottom: 8px;
-    padding: 2px 10px;
-    border: 1px solid @surface_container_highest;
-    border-radius: 999px;
-    background: @surface_container_low;
+    padding-left: 6px;
     color: @on_surface_variant;
     font-size: 12px;
 }
 
+/* ---------- stats and focused app ---------- */
+
+.stats,
+#app {
+    font-size: 13px;
+}
+
+#bar .stats {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+#bar .focused {
+    padding-left: 12px;
+    padding-right: 8px;
+}
+
+#bar #app {
+    padding-right: 12px;
+}
+
 /* ---------- workspaces ---------- */
+
+#bar .workspaces {
+    padding: 0 9px;
+}
 
 .workspaces .item {
     margin-top: 8px;
@@ -200,14 +221,6 @@ switch:checked slider {
 }
 
 /* ---------- right-side groups ---------- */
-
-.network-manager,
-.volume,
-.notifications {
-    margin-left: 4px;
-    padding-left: 8px;
-    border-left: 1px solid @surface_container_highest;
-}
 
 .network-manager,
 .bluetooth,
