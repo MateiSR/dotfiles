@@ -72,3 +72,7 @@ set -g theme_color_scheme dark
 set -g theme_nerd_fonts yes
 
 set -gx MANPAGER 'nvim +Man!'
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/matei/.local/bin" $PATH
