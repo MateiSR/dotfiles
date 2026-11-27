@@ -125,6 +125,13 @@ switch:checked slider {
     background: @on_primary;
 }
 
+/* The bell glyph is narrower than its button; trim the padding so it sits as far
+   from the pill edge as the power button does. */
+.notifications .button {
+    padding-left: 4px;
+    padding-right: 9px;
+}
+
 /* ---------- power: target is 26x26, not full-height ---------- */
 
 #power button {
@@ -177,7 +184,8 @@ switch:checked slider {
     padding-right: 10px;
 }
 
-#bar .focused {
+/* .widget keeps this off the focused workspace button, which shares the class. */
+#bar .widget.focused {
     padding-left: 12px;
     padding-right: 8px;
 }
@@ -217,7 +225,7 @@ switch:checked slider {
 }
 
 .tray .item {
-    margin: 0 5px;
+    padding: 4px 7px;
 }
 
 /* ---------- right-side groups ---------- */
