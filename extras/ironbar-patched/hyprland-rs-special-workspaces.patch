@@ -1,0 +1,38 @@
+diff --git a/src/data/regular.rs b/src/data/regular.rs
+index af61ffb..af0ac9b 100644
+--- a/src/data/regular.rs
++++ b/src/data/regular.rs
+@@ -38,7 +38,8 @@ pub(crate) enum DataCommands {
+ /// This struct holds a basic identifier for a workspace often used in other structs
+ #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+ pub struct WorkspaceBasic {
+-    /// The workspace Id
++    /// The workspace Id (absent for special workspaces on Hyprland >= 0.57)
++    #[serde(default)]
+     pub id: WorkspaceId,
+     /// The workspace's name
+     pub name: String,
+@@ -147,7 +148,8 @@ create_data_struct!(
+ /// This struct holds information for a workspace
+ #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+ pub struct Workspace {
+-    /// The workspace Id
++    /// The workspace Id (absent for special workspaces on Hyprland >= 0.57)
++    #[serde(default)]
+     pub id: WorkspaceId,
+     /// The workspace's name
+     pub name: String,
+diff --git a/src/event_listener/shared.rs b/src/event_listener/shared.rs
+index c337292..6b0986a 100644
+--- a/src/event_listener/shared.rs
++++ b/src/event_listener/shared.rs
+@@ -755,7 +755,8 @@ fn new_event_parser(input: &str) -> crate::Result<Either<KnownEvent, UnknownEven
+ 
+ macro_rules! parse_int {
+     ($int:expr, event: $event:literal) => {
+-        parse_int!($int, event: $event => WorkspaceId)
++        // Hyprland >= 0.57 sends the name in place of the id for special workspaces
++        $int.parse::<WorkspaceId>().unwrap_or(0)
+     };
+     ($int:expr, event: $event:literal => $int_type:ty) => {
+         ($int
