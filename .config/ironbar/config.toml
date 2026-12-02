@@ -7,6 +7,7 @@ popup_gap = 14
 popup_autohide = true
 icon_theme = "Tela-dark"
 
+# app.sh sets the app_open ironvar that shows and hides the centre pill.
 # app is a label, not a script module: ironbar keeps one watch-mode script
 # module per command, so only one monitor's bar would update.
 # Modules sharing a pill carry pill-l / pill-m / pill-r; a group must start and end
@@ -47,6 +48,7 @@ tooltip = "{{5000:~/.config/ironbar/stats.sh gpu-tip}}"
 [[center]]
 type = "focused"
 class = "pill-l"
+show_if = "#app_open"
 show_title = false
 icon_size = 18
 
@@ -54,6 +56,7 @@ icon_size = 18
 type = "label"
 name = "app"
 class = "pill-r"
+show_if = "#app_open"
 label = "{{watch:~/.config/ironbar/app.sh}}"
 
 [[end]]

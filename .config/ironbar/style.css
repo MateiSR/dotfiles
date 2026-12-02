@@ -125,11 +125,21 @@ switch:checked slider {
     background: @on_primary;
 }
 
-/* The bell glyph is narrower than its button; trim the padding so it sits as far
-   from the pill edge as the power button does. */
+/* Same 26x26 box as the power button, glyph centred in it, so the pill reads
+   edge 8 | bell 26 | 4 | power 26 | 8 edge whichever bell glyph is showing. */
 .notifications .button {
-    padding-left: 4px;
-    padding-right: 9px;
+    min-width: 26px;
+    min-height: 26px;
+    margin: 7px 4px 7px 0;
+    padding: 0;
+    border-radius: 8px;
+}
+
+/* Propo gives icons their true width; in the regular variant they overflow their
+   one-cell advance to the right and so never sit centred. */
+.notifications .button label,
+#power button label {
+    font-family: "JetBrainsMono Nerd Font Propo";
 }
 
 /* ---------- power: target is 26x26, not full-height ---------- */
