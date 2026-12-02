@@ -23,7 +23,6 @@ hl.config({
 
 	dwindle = {
 		preserve_split = true,
-		special_scale_factor = 0.8,
 	},
 
 	master = {
@@ -50,3 +49,6 @@ hl.config({
 		vfr = true,
 	},
 })
+
+-- replaces dwindle.special_scale_factor = 0.8: 10% inset per side on 1920x1020 usable
+hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 102, right = 192, bottom = 102, left = 192 } })
