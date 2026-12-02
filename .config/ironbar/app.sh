@@ -34,8 +34,13 @@ show() {
 	open=0
 	[ -n "$1" ] && open=1
 	if [ "$open" != "$last" ]; then
-		# the bar's IPC socket may not be up yet on the first call
-		until ironbar var set app_open "$open" >/dev/null 2>&1; do sleep 0.2; done
+		# the bar's IPC socket may not be up yet on the first call; give up after
+		# 5s so a watcher whose bar has gone does not spin forever
+		tries=0
+		until ironbar var set app_open "$open" >/dev/null 2>&1 || [ "$tries" -ge 25 ]; do
+			tries=$((tries + 1))
+			sleep 0.2
+		done
 		last=$open
 	fi
 	[ "$open" = 1 ] || { echo; return; }
