@@ -44,9 +44,8 @@ blankwindow,
 }
 
 .notification.critical {
-    border-color: @error;
-    background: @error_container;
-    color: @on_error_container;
+    border-color: alpha(@error, 0.6);
+    background: alpha(mix(@surface_container, @error_container, 0.15), 0.95);
 }
 
 .notification-default-action {
@@ -108,10 +107,8 @@ blankwindow,
     font-size: 12px;
 }
 
-.critical .text-box .summary,
-.critical .text-box .time,
-.critical .text-box .body {
-    color: @on_error_container;
+.critical .text-box .summary {
+    color: @error;
 }
 
 .close-button {
