@@ -10,6 +10,7 @@ mkdir -p "$src"
 git clone -q --depth 1 --branch v0.19.1 https://github.com/JakeStanger/ironbar.git "$src/ironbar"
 git clone -q --depth 1 --branch 0.4.0-beta.3 https://github.com/hyprland-community/hyprland-rs.git "$src/hyprland-rs"
 git -C "$src/hyprland-rs" apply "$here/hyprland-rs-special-workspaces.patch"
+git -C "$src/ironbar" apply "$here/ironbar-tray-lagged.patch"
 printf '\n[patch.crates-io]\nhyprland = { path = "../hyprland-rs" }\n' >>"$src/ironbar/Cargo.toml"
 
 cd "$src/ironbar"
