@@ -1,0 +1,53 @@
+diff --git a/src/client.rs b/src/client.rs
+index 6b14be2..7dd5fbb 100644
+--- a/src/client.rs
++++ b/src/client.rs
+@@ -226,13 +226,24 @@ impl Client {
+                         let items = items.clone();
+ 
+                         async move {
+-                            let args = item.args().map_err(|error| (None, Error::from(error)))?;
++                            let args = item
++                                .args()
++                                .map_err(|error| (None::<String>, Error::from(error)))?;
+                             let address = args.service;
+ 
+                             debug!("received new item: {address}");
+-                            Self::handle_item(address, connection, tx, items)
+-                                .await
+-                                .map_err(|error| (Some(address.to_string()), error))
++
++                            // an item that is slow to answer must not hold up the others
++                            let address = address.to_string();
++                            spawn(async move {
++                                if let Err(error) =
++                                    Self::handle_item(&address, connection, tx, items).await
++                                {
++                                    error!("failed to initialize tray item {address}: {error}");
++                                }
++                            });
++
++                            Ok(())
+                         }
+                     },
+                     |(address, error)| match address {
+@@ -261,12 +272,13 @@ impl Client {
+                 debug!("initial items: {initial_items:?}");
+ 
+                 for item in initial_items {
+-                    if let Err(err) =
+-                        Self::handle_item(&item, connection.clone(), tx.clone(), items.clone())
+-                            .await
+-                    {
+-                        error!("failed to initialize tray item {item}: {err}");
+-                    }
++                    let (connection, tx, items) = (connection.clone(), tx.clone(), items.clone());
++
++                    spawn(async move {
++                        if let Err(err) = Self::handle_item(&item, connection, tx, items).await {
++                            error!("failed to initialize tray item {item}: {err}");
++                        }
++                    });
+                 }
+ 
+                 Ok::<(), Error>(())
