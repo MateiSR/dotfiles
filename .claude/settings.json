@@ -19,7 +19,8 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash /home/matei/.claude/statusline-command.sh"
+    "command": "~/.config/dotfiles/claude/statusline.sh",
+    "refreshInterval": 5
   },
   "enabledPlugins": {
     "codex@openai-codex": true,

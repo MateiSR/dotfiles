@@ -93,3 +93,15 @@ generated theme or select a new wallpaper directly:
 
 The installer does not enable a display manager. Enable SDDM for the next boot
 when needed with `sudo systemctl enable sddm`.
+
+## Claude Code
+
+`.config/dotfiles/claude/statusline.sh` is the status line, and the
+`agent-statusline` mod beside it makes the line follow the subagent whose
+transcript is open and counts active agents. Point `~/.claude/settings.json`
+at both:
+
+```json
+"env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/dotfiles/claude/agent-statusline" },
+"statusLine": { "type": "command", "command": "~/.config/dotfiles/claude/statusline.sh", "refreshInterval": 5 }
+```

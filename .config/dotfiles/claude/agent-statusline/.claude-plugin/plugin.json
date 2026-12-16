@@ -1,0 +1,5 @@
+{
+  "name": "agent-statusline",
+  "version": "1.0.0",
+  "description": "Status line follows the open subagent (context, model, effort, worktree) and counts active agents"
+}
