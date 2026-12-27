@@ -72,11 +72,12 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 `bootstrap.sh` creates these from the examples and never overwrites them. Git
 ignores them.
 
-| File in `~/.config/dotfiles` | Content |
+| File in `~/.config` | Content |
 |---|---|
-| `machine.lua` | Monitors, GPU, workspaces per monitor, input devices, autostart |
-| `git.conf` | Git identity |
-| `scripts/gs_zipline_conf.sh` | Zipline domain and upload key |
+| `dotfiles/machine.lua` | Monitors, GPU, workspaces per monitor, input devices, autostart |
+| `noctalia/machine.toml` | Noctalia settings per monitor, such as a clock on the lock screen |
+| `dotfiles/git.conf` | Git identity |
+| `dotfiles/scripts/gs_zipline_conf.sh` | Zipline domain and upload key |
 
 The comments in `machine.lua.example` explain every field, including the OLED
 settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
@@ -123,6 +124,20 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 | `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text, `Super` `Shift` records the screen |
 | `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
 
+## Terminal
+
+kitty runs fish, zellij is the multiplexer, and `git diff` goes through delta. All of
+them use the terminal colors.
+
+- `vv` opens the `dev` session: Neovim, a console and btop in tabs. `vv -r` recreates
+  it, `vv -k` ends it.
+- zellij starts locked, so it leaves all keys but `Alt` ones to the programs. `Ctrl` `G`
+  unlocks it.
+- `Ctrl` `H` `J` `K` `L` moves between Neovim splits and on into the next zellij pane.
+  The way back is `Alt` `H` `J` `K` `L`, as zellij cannot bind keys per program.
+- zellij saves its sessions. `zellij ls` also lists the ended ones, and
+  `zellij attach NAME` restores one.
+
 ## Greeter
 
 `./install.sh --with-greeter` installs the Noctalia greeter, writes
@@ -143,7 +158,8 @@ only starts with a new session. Stay at the machine, run `./bootstrap.sh` and
 `~/.local/state/dotfiles/matugen-backup` and removes the links of the old programs.
 All notifications now close after 6 seconds, critical ones too, and the bar shows
 window titles instead of app names, VRAM only in percent, and workspaces without
-numbers. By hand:
+numbers. The volume, network, Bluetooth and Luminance windows float, and Luminance is
+no longer transparent. By hand:
 
 - Choose the wallpaper again (`Super` `W`) and enable the `noctalia` theme in
   Vencord.
