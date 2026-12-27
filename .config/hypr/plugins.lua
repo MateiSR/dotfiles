@@ -30,9 +30,22 @@ local started = io.open(marker)
 if started then
 	started:close()
 	split.setup({
-		workspace_count = 5,
+		workspace_count = 10,
 		monitor_priority = { machine.primary, machine.secondary },
 	})
+
+	-- The plugin keeps all ten workspaces of a monitor open. Let 6 to 10 close when they are
+	-- empty, so the bar shows them only while they are in use.
+	local function close_empty_extras()
+		for _, names in pairs(require("globals").monitor_workspace_map) do
+			for i = 6, #names do
+				hl.workspace_rule({ workspace = names[i], persistent = false })
+			end
+		end
+	end
+	hl.on("config.reloaded", close_empty_extras)
+	hl.on("monitor.added", close_empty_extras)
+
 	hl.on("config.reloaded", split.grab_rogue_windows())
 end
 

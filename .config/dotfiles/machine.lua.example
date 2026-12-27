@@ -28,7 +28,7 @@ return {
 	-- Sets the NVIDIA environment variables.
 	-- gpu = "nvidia",
 
-	-- Five workspaces per monitor (split-monitor-workspaces, cloned by install.sh).
+	-- Ten workspaces per monitor (split-monitor-workspaces, cloned by install.sh).
 	plugins = true,
 
 	-- Input devices to turn off.

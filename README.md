@@ -125,7 +125,7 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 | `Super` `Q` / `E` / `Z` / `R` | Terminal / files / browser / launcher |
 | `Super` `C`, `V`, `` ` `` | Close, float, fullscreen |
 | `Super` `H` `J` `K` `L` | Move the focus; with `Shift`, resize |
-| `Super` `1` to `5` | Workspaces of the current monitor; with `Shift`, move the window there |
+| `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. 6 to 10 exist only while in use |
 | `Super` `Space` | Switch between the master and dwindle layouts |
 | `Super` `X` | Pin the bar of the focused monitor, or let it hide |
 | `Alt` `Tab` | Switch between the two monitors |

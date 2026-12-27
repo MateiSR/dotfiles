@@ -113,6 +113,7 @@ hyprland_callbacks_run() {
 	mkdir -p "$split" "$XDG_RUNTIME_DIR/hypr/test"
 	echo 'return setmetatable({}, { __index = function() return function() return function() end end end })' \
 		> "$split/split-monitor-workspaces.lua"
+	echo 'return { monitor_workspace_map = { { "1", "2", "3", "4", "5", "6" } } }' > "$split/globals.lua"
 	for machine in .config/dotfiles/machine.lua.example tests/machine.lua none; do
 		rm -f "$HOME/.config/dotfiles/machine.lua" "$XDG_RUNTIME_DIR/hypr/test/.started"
 		[[ $machine == none ]] || cp "$machine" "$HOME/.config/dotfiles/machine.lua"

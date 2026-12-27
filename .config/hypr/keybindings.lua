@@ -131,29 +131,22 @@ bind(mod .. " + O", "Rotate the split (dwindle)", function()
 	end
 end)
 
-for i = 1, 5 do
-	local workspace = tostring(i)
+for i = 1, 10 do
+	local workspace, key = tostring(i), tostring(i % 10)
 	bind(
-		mod .. " + " .. workspace,
+		mod .. " + " .. key,
 		"Workspace " .. workspace,
 		split and split.workspace(workspace) or hl.dsp.focus({ workspace = workspace })
 	)
 	bind(
-		mod .. " + SHIFT + " .. workspace,
+		mod .. " + SHIFT + " .. key,
 		"Move window to workspace " .. workspace,
 		split and split.move_to_workspace_silent(workspace) or hl.dsp.window.move({ workspace = workspace })
 	)
 end
-bind(
-	mod .. " + mouse_down",
-	"Next workspace",
-	split and split.cycle_workspaces("next") or hl.dsp.focus({ workspace = "e+1" })
-)
-bind(
-	mod .. " + mouse_up",
-	"Previous workspace",
-	split and split.cycle_workspaces("prev") or hl.dsp.focus({ workspace = "e-1" })
-)
+-- Not split.cycle_workspaces, which would also stop at every unused workspace from 6 to 10.
+bind(mod .. " + mouse_down", "Next workspace", hl.dsp.focus({ workspace = split and "m+1" or "e+1" }))
+bind(mod .. " + mouse_up", "Previous workspace", hl.dsp.focus({ workspace = split and "m-1" or "e-1" }))
 
 bind(mod .. " + A", "Scratchpad", hl.dsp.workspace.toggle_special("magic"))
 bind(mod .. " + SHIFT + A", "Move window to the scratchpad", hl.dsp.window.move({ workspace = "special:magic" }))
