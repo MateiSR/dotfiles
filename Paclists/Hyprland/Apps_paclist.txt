@@ -1,6 +1,7 @@
 bat
 bc
 btop
+discord
 eza
 fastfetch
 filezilla
@@ -33,11 +34,14 @@ tesseract
 tesseract-data-eng
 tesseract-data-ron
 upower
+vivaldi
+vivaldi-ffmpeg-codecs
 xh
 yt-dlp
 zathura
 zathura-cb
 zathura-pdf-mupdf
 zathura-ps
+zed
 zellij
 zoxide

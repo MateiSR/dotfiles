@@ -1,6 +1,10 @@
 base-devel
+biber
 clang
 cmake
+docker
+docker-buildx
+docker-compose
 git
 meson
 nodejs
@@ -8,8 +12,15 @@ npm
 prettier
 python-black
 python-isort
+rust
 shfmt
 stylua
+texlive-bibtexextra
+texlive-binextra
+texlive-fontsrecommended
+texlive-langeuropean
+texlive-latexextra
+texlive-mathscience
 tree-sitter-cli
 unzip
 yarn

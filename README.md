@@ -19,7 +19,7 @@ cd ~/dotfiles
 
 | Option | Effect |
 |---|---|
-| `--gpu amd\|intel\|nvidia` | Install the matching graphics stack. Without it, drivers are left alone. |
+| `--gpu amd\|intel\|nvidia` | Install the matching graphics stack. Without it, drivers are left alone, but Zed needs a Vulkan driver: if there is none, pacman asks which one to install. |
 | `--with-xorg` | Add the Xorg paclist |
 | `--with-archiso` | Add the paclist of the Arch live image |
 | `--with-greeter` | Install and configure greetd with the Noctalia greeter |
@@ -31,8 +31,9 @@ lists all problems and stops before changing the system. It then links the
 dotfiles, installs the paclists, `paru`, the AUR packages and the Hyprland
 plugins, and validates the Hyprland and Noctalia configs at the end.
 
-Zed, Vivaldi, Discord, Docker, LaTeX and Rust are configured or used here but not
-in the paclists.
+Two things to know about the paclists: `rust` conflicts with `rustup`, so swap the name
+if you use that, and Docker is installed but not started
+(`sudo systemctl enable --now docker.socket`).
 
 `hyprpm` can only add a plugin from inside the Hyprland version that is
 installed. After a first install from a console, log in and run `install.sh`

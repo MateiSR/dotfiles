@@ -10,7 +10,6 @@ hypridle
 hyprland
 hyprpicker
 hyprpm
-libcec
 libnotify
 libxdg-basedir
 linux-headers
