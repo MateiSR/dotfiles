@@ -4,8 +4,6 @@ set -euo pipefail
 umask 022
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-TPM_REPO=https://github.com/tmux-plugins/tpm
-TPM_DIR=$HOME/.tmux/plugins/tpm
 SPLIT_REPO=https://github.com/zjeffer/split-monitor-workspaces
 SPLIT_DIR=$HOME/.config/hypr/plugins/split-monitor-workspaces
 
@@ -116,15 +114,26 @@ session_is_current() {
 	[[ $(hyprctl version -j | jq .abiHash) == $(Hyprland --version-json | jq .abiHash) ]]
 }
 
+# Such a session was started before Noctalia replaced the old lock screen.
+warn_if_session_cannot_lock() {
+	[[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
+	if ! noctalia msg status >/dev/null 2>&1; then
+		cat <<-'EOT'
+
+			This session cannot lock its screen, because Noctalia is not running in it.
+			Do not leave it unattended, and log out as soon as install.sh is done.
+		EOT
+	fi
+}
+
 ((EUID != 0)) || die "run this as your user, not root"
 command -v pacman >/dev/null || die "this installer requires Arch Linux"
 
 step "Checks"
-for tool in sudo curl; do
+for tool in sudo curl stow; do
 	command -v "$tool" >/dev/null || problems+=("$tool is required")
 done
 check_packages
-check_checkout "$TPM_REPO" "$TPM_DIR"
 check_checkout "$SPLIT_REPO" "$SPLIT_DIR"
 if command -v stow >/dev/null && ! output=$(./bootstrap.sh --dry-run 2>&1); then
 	problems+=("the dotfiles cannot be linked:
@@ -135,6 +144,12 @@ if ((${#problems[@]})); then
 	printf -- '- %s\n' "${problems[@]}" >&2
 	exit 1
 fi
+
+warn_if_session_cannot_lock
+
+# Before the long part, because a pull has already changed the files that are linked.
+step "Dotfiles"
+run ./bootstrap.sh
 
 step "Official packages"
 run sudo pacman -Syu --needed "${official_packages[@]}"
@@ -150,9 +165,6 @@ if pacman -Q wayfreeze-git >/dev/null 2>&1; then
 	run sudo pacman -R wayfreeze-git
 fi
 run paru -S --needed paru "${aur_packages[@]}"
-
-step "Dotfiles"
-run ./bootstrap.sh
 
 step "Hyprland plugin"
 # hyprpm also exits 1 when an unrelated plugin fails to build or when the
@@ -175,11 +187,6 @@ else
 fi
 update_checkout "$SPLIT_REPO" "$SPLIT_DIR" "$split_branch"
 
-step "tmux plugins"
-update_checkout "$TPM_REPO" "$TPM_DIR" master
-run "$TPM_DIR/bin/install_plugins"
-run "$TPM_DIR/bin/update_plugins" all
-
 if $WITH_GREETER; then
 	step "Greeter"
 	run sudo install -C -m644 --backup=numbered system/greetd/config.toml /etc/greetd/config.toml
@@ -201,6 +208,7 @@ if ! $DRY_RUN; then
 fi
 
 step "Done"
+warn_if_session_cannot_lock
 if ! $DRY_RUN && ! vulkan_fix_enabled; then
 	cat <<-'EOT'
 		csgo-vulkan-fix is not enabled. hyprpm can only add plugins while the installed

@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Runs the real install.sh with fake system commands. Sourced by run.sh.
 
-FAKED=(Hyprland curl git hyprpm makepkg noctalia noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
+FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
 
 fake_system() {
 	local name bin
@@ -53,7 +53,6 @@ install_full_run() {
 	grep "^makepkg " "$LOG"
 	[[ -L $HOME/.config/hypr/hyprland.lua ]]
 	grep -E "^git clone .*--branch release/0.57.x .*/split-monitor-workspaces$" "$LOG"
-	grep "^install_plugins" "$LOG"
 	grep "^noctalia config validate" "$LOG"
 	grep "^Hyprland --verify-config" "$LOG"
 	./install.sh
@@ -87,6 +86,11 @@ install_rejects_bad_config() {
 	if NOCTALIA_SAYS="WARN unknown setting" ./install.sh; then false; fi
 }
 
+install_warns_about_a_session_without_lock() {
+	fake_system
+	HYPRLAND_INSTANCE_SIGNATURE=old ./install.sh | tail -n 5 | grep "cannot lock"
+}
+
 install_greeter_twice() {
 	local etc
 	fake_system
@@ -109,5 +113,6 @@ else
 	check "install --dry-run changes nothing" "stow diff" install_dry_run_changes_nothing
 	check "install reports all problems before any change" "stow diff" install_reports_all_problems_before_any_change
 	check "install fails on a Noctalia config warning" "stow diff" install_rejects_bad_config
+	check "install warns about a session that cannot lock" "stow diff jq" install_warns_about_a_session_without_lock
 	check "install --with-greeter is repeatable and enables nothing" "stow diff" install_greeter_twice
 fi

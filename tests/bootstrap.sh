@@ -16,17 +16,33 @@ put() {
 	echo "$2" > "$HOME/$1"
 }
 
+# repo_is_linked DIR: every file that .stow-local-ignore lets through, and nothing else.
+repo_is_linked() {
+	local file ignored
+	ignored=$(grep -v '^#' .stow-local-ignore | paste -sd '|')
+	find . -type f -printf '/%P\n' | grep -vP "$ignored" | sort > "$TMP/expected"
+	diff "$TMP/expected" <(cd "$HOME" && find . -path ./dotfiles -prune -o -type l -printf '/%P\n' | sort)
+	while IFS= read -r file; do
+		[[ $(realpath "$HOME$file") == "$(realpath "$1")$file" ]]
+	done < "$TMP/expected"
+}
+
 bootstrap_links_repo() {
-	local link
 	new_home
 	./bootstrap.sh
-	diff <(find .config .gitconfig .tmux.conf -type f | sort) <(cd "$HOME" && find . -type l -printf '%P\n' | sort)
-	while IFS= read -r -d '' link; do
-		[[ $(realpath "$link") == "$(realpath "$REPO")/${link#"$HOME/"}" ]]
-	done < <(find "$HOME" -type l -print0)
+	repo_is_linked "$REPO"
 	cmp .config/dotfiles/machine.lua.example "$HOME/.config/dotfiles/machine.lua"
 	cmp .config/dotfiles/git.conf.example "$HOME/.config/dotfiles/git.conf"
 	[[ -f $HOME/.config/dotfiles/scripts/gs_zipline_conf.sh ]]
+}
+
+# Where the README clones to.
+bootstrap_links_repo_inside_home() {
+	new_home
+	mkdir "$HOME/dotfiles"
+	tar -c --exclude=./.git . | tar -x -C "$HOME/dotfiles"
+	"$HOME/dotfiles/bootstrap.sh"
+	repo_is_linked "$HOME/dotfiles"
 }
 
 bootstrap_is_repeatable() {
@@ -82,6 +98,7 @@ bootstrap_dry_run_changes_nothing() {
 }
 
 check "bootstrap links the repo and copies the examples" "stow diff" bootstrap_links_repo
+check "bootstrap links a repo in the home directory" "stow diff" bootstrap_links_repo_inside_home
 check "bootstrap a second time changes nothing" "stow diff" bootstrap_is_repeatable
 check "bootstrap removes links to deleted files only" "stow diff" bootstrap_prunes_stale_links
 check "bootstrap backs up old Matugen outputs" "stow diff" bootstrap_backs_up_matugen_outputs

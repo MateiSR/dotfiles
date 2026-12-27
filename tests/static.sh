@@ -68,22 +68,51 @@ configs_validate() {
 	tests/validate-config.sh
 	cp tests/machine.lua "$HOME/.config/dotfiles/machine.lua"
 	tests/validate-config.sh
+	rm "$HOME/.config/hypr/hardware.lua"
+	if tests/validate-config.sh; then false; fi
+}
+
+noctalia_commands_exist() {
+	comm -23 <(grep -rhoE 'noctalia msg [a-z-]+' .config ./*.sh README.md | cut -d ' ' -f 3 | sort -u) \
+		<(noctalia msg --help | awk '{ print $1 }' | sort -u) | absent .
+}
+
+# Runs the commands of the Hyprland binds, its autostart and hypridle with nothing in
+# PATH. bash then only reports each program instead of starting it.
+started_programs_are_listed() {
+	local command other=(cut gdbus gsettings hyprctl loginctl systemctl xargs xrandr)
+	./bootstrap.sh
+	{
+		lua tests/hyprland.lua
+		sed -nE 's/^\s*(\w+_cmd|on-\w+) = //p' .config/hypr/hypridle.conf | tr '\n' '\0'
+	} > "$TMP/commands"
+	# shellcheck disable=SC2016 # expands in the inner bash
+	while IFS= read -r -d '' command; do
+		command=${command/#\~/$HOME}
+		if [[ $command == "$HOME"/* ]]; then
+			[[ -x ${command%% *} ]] || echo "$command" >> "$TMP/programs"
+		else
+			PATH=/nonexistent "$BASH" -c 'command_not_found_handle() { echo "$1" >> "$0"; }; eval "$1"' "$TMP/programs" "$command"
+		fi
+	done < "$TMP/commands"
+	comm -23 <(sort -u "$TMP/programs") \
+		<({ printf '%s\n' "${other[@]}"; sed 's/-bin$//' Paclists/Hyprland/*; } | sort -u) | absent .
 }
 
 # Each run repeats because the first one marks the session as started, which makes
 # plugins.lua set up split-monitor-workspaces.
 hyprland_callbacks_run() {
 	local machine split=$HOME/.config/hypr/plugins/split-monitor-workspaces/lua
-	export HYPRLAND_INSTANCE_SIGNATURE=test
 	./bootstrap.sh
+	export HYPRLAND_INSTANCE_SIGNATURE=test
 	mkdir -p "$split" "$XDG_RUNTIME_DIR/hypr/test"
 	echo 'return setmetatable({}, { __index = function() return function() return function() end end end })' \
 		> "$split/split-monitor-workspaces.lua"
 	for machine in .config/dotfiles/machine.lua.example tests/machine.lua none; do
 		rm -f "$HOME/.config/dotfiles/machine.lua" "$XDG_RUNTIME_DIR/hypr/test/.started"
 		[[ $machine == none ]] || cp "$machine" "$HOME/.config/dotfiles/machine.lua"
-		lua tests/hyprland.lua
-		lua tests/hyprland.lua
+		lua tests/hyprland.lua > /dev/null
+		lua tests/hyprland.lua > /dev/null
 	done
 }
 
@@ -146,4 +175,6 @@ check "no references to removed programs" "" no_references_to_removed_programs
 check "noctalia palette has terminal colors" "jq" palette_has_terminal_colors
 check "noctalia templates render" "noctalia python3 jq luac diff" templates_render
 check "hyprland binds and event handlers run" "stow lua Hyprland" hyprland_callbacks_run
+check "programs started by hyprland and hypridle are in the paclists" "stow lua Hyprland" started_programs_are_listed
+check "noctalia msg commands exist" "noctalia" noctalia_commands_exist
 check "noctalia and hyprland configs validate" "stow noctalia Hyprland" configs_validate

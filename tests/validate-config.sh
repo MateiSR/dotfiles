@@ -9,4 +9,6 @@ if grep -qE '^(WARN|ERROR)' <<<"$output"; then
 	exit 1
 fi
 
-DOTFILES_VERIFY_CONFIG=1 Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua"
+# With -c, Hyprland would look for modules in the repo instead of next to the links,
+# and miss that one is not linked.
+DOTFILES_VERIFY_CONFIG=1 env -u HYPRLAND_CONFIG Hyprland --verify-config

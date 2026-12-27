@@ -53,6 +53,14 @@ end
 function hl.dispatch(dispatcher)
 	assert(dispatcher, "hl.dispatch() got nothing")
 end
+-- Prints every command that a bind or handler runs, for the check in static.sh.
+function hl.exec_cmd(command)
+	io.write(command, "\0")
+end
+function hl.dsp.exec_cmd(command)
+	hl.exec_cmd(command)
+	return {}
+end
 function hl.on(_, handler)
 	table.insert(callbacks, handler)
 end

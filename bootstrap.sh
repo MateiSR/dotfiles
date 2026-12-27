@@ -3,8 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-STOW=(stow --no-folding -S -d "$(dirname -- "$ROOT")" -t "$HOME")
-PACKAGE=$(basename -- "$ROOT")
+# The repo is both the stow directory and the package, because stow silently
+# links nothing when the stow directory is $HOME, the parent of ~/dotfiles.
+STOW=(stow --no-folding -S -d "$ROOT" -t "$HOME")
 BACKUP_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/matugen-backup
 
 # Real files that Matugen generated in $HOME before Noctalia replaced it.
@@ -48,7 +49,7 @@ for file in "${MATUGEN_OUTPUTS[@]}"; do
 done
 
 # The outdated files are about to move, so they do not count as conflicts.
-simulate=("${STOW[@]}" --simulate "${outdated[@]/#/--ignore=}" "$PACKAGE")
+simulate=("${STOW[@]}" --simulate "${outdated[@]/#/--ignore=}" .)
 if ! conflicts=$("${simulate[@]}" 2>&1); then
 	printf '%s\n' "$conflicts" >&2
 	exit 1
@@ -65,7 +66,7 @@ for file in "${outdated[@]}"; do
 	mv -v --backup=numbered -- "$HOME/$file" "$BACKUP_DIR/$file"
 done
 
-"${STOW[@]}" -v "$PACKAGE"
+"${STOW[@]}" -v .
 
 # Stow only looks at what the repo contains now, so links to files that were
 # deleted from the repo stay behind, dangling.
@@ -83,6 +84,11 @@ copy_example machine.lua.example machine.lua
 copy_example git.conf.example git.conf
 copy_example scripts/gs_zipline_conf_example.sh scripts/gs_zipline_conf.sh
 
+# Hyprland reloads by itself when a pull changes its config, but that is before
+# files that are new in the repo are linked.
+if hyprctl version >/dev/null 2>&1; then
+	hyprctl reload
+fi
 if noctalia msg status >/dev/null 2>&1; then
 	noctalia msg config-reload
 	noctalia msg templates-apply

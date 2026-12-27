@@ -23,10 +23,8 @@ case "$name $*" in
 		;;
 	"git clone "*)
 		dir=${*: -1}
-		mkdir -p "$dir/bin"
+		mkdir -p "$dir"
 		echo "${*: -2:1}" > "$dir/origin"
-		ln -s "$0" "$dir/bin/install_plugins"
-		ln -s "$0" "$dir/bin/update_plugins"
 		;;
 	"git -C "*" remote get-url origin") cat "$2/origin" ;;
 	makepkg*) ln -s "$0" "$(dirname -- "$0")/paru" ;;

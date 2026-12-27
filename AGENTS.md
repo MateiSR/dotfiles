@@ -29,8 +29,8 @@ Run `tests/run.sh` before each commit. A check that would have caught a bug belo
 - Monitors, scaling, VRR, HDR and GPU settings belong in `machine.lua`, which is ignored
   by git. Its fields are a contract with existing machines: add, do not rename.
 - Never enable or disable a display manager from a script.
-- A new file or directory at the root needs an entry in `.stow-local-ignore`, unless it
-  should appear in `$HOME`.
+- A new file or directory at the root is linked into `$HOME` only if the first rule of
+  `.stow-local-ignore` names it.
 
 ## Traps
 

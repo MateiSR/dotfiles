@@ -29,7 +29,6 @@ starship
 stow
 tesseract
 tesseract-data-eng
-tmux
 upower
 xh
 yt-dlp

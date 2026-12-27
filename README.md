@@ -11,6 +11,7 @@ Neovim. Dark only, with a pure black background for OLED panels.
 Enable `[multilib]` in `/etc/pacman.conf`, then:
 
 ```sh
+sudo pacman -S --needed git stow
 git clone https://github.com/MateiSR/dotfiles ~/dotfiles
 cd ~/dotfiles
 ./install.sh --gpu nvidia
@@ -26,9 +27,9 @@ cd ~/dotfiles
 
 The script first checks that every package name still exists, that the dotfiles
 can be linked and that the plugin checkouts are clean. If anything is wrong it
-lists all problems and stops before changing the system. It then installs the
-paclists, `paru`, the AUR packages, the dotfiles, the Hyprland plugins and the
-tmux plugins, and validates the Hyprland and Noctalia configs at the end.
+lists all problems and stops before changing the system. It then links the
+dotfiles, installs the paclists, `paru`, the AUR packages and the Hyprland
+plugins, and validates the Hyprland and Noctalia configs at the end.
 
 Zed, Vivaldi, Discord, Docker, LaTeX and Rust are configured or used here but not
 in the paclists.
@@ -40,26 +41,30 @@ once more to get `csgo-vulkan-fix`.
 ## Update
 
 ```sh
-git pull --ff-only
+git pull --ff-only && ./bootstrap.sh
 ./install.sh --gpu nvidia
 ```
 
-`./bootstrap.sh` alone is enough when only config files changed. It links the
-files with stow, removes links to files that left the repo, and makes a running
-Noctalia render its templates again. `--dry-run` shows what it would do.
+Always run `bootstrap.sh` directly after a pull. The pull changes the linked files
+at once, but a file that is new in the repo has no link yet, and Hyprland loses its
+keybinds if it reloads in between. `bootstrap.sh` links the files with stow,
+removes links to files that left the repo, and reloads Hyprland and Noctalia.
+`--dry-run` shows what it would do.
+
+`install.sh` is only needed for new or updated packages and plugins.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `.config`, `.gitconfig`, `.tmux.conf` | Linked into `$HOME` |
+| `.config`, `.gitconfig` | Linked into `$HOME` |
 | `.config/noctalia` | Bar, shell, theme, palette and app templates |
 | `.config/hypr` | Hyprland, hypridle and the screen sharing portal |
 | `.config/dotfiles` | Scripts, wallpapers and the examples of the machine-local files |
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
 | `system/greetd` | Installed to `/etc/greetd` by `--with-greeter` |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
-| `tests` | Checks for all of the above |
+| `tests` | Checks of the configs, the package lists and both scripts |
 
 ## Machine configuration
 
@@ -96,6 +101,7 @@ noctalia msg templates-apply
 Changes made in the Noctalia settings window go to
 `~/.local/state/noctalia/settings.toml` and silently override the files in this
 repo. Move a setting you want to keep into `.config/noctalia` and delete it there.
+`Super` `X` saves its choice in the same file on purpose, so it survives a restart.
 
 The fonts are Inter and JetBrainsMono Nerd Font.
 
@@ -107,7 +113,7 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 |---|---|
 | `Q` / `E` / `Z` | kitty / Nautilus / Zen |
 | `R` / `;` | Vicinae launcher / emoji search |
-| `X` / `W` | Toggle the bar / choose a wallpaper |
+| `X` / `W` | Pin the bar, or let it hide behind windows / choose a wallpaper |
 | `C` | Close the window (also `Alt` `F4`) |
 | `` ` `` | Fullscreen |
 | `V` | Float at 70% of the screen, centered / tile again |
@@ -145,9 +151,16 @@ use Settings → Security → Noctalia Greeter → Sync Now.
 
 ## Coming from the Ironbar and Matugen setup
 
-Run `./install.sh` as usual, then log out and back in. `bootstrap.sh` moves the
-files Matugen generated to `~/.local/state/dotfiles/matugen-backup` and removes
-the links of the old programs. By hand:
+**From the `git pull` until you log in again, the running session cannot lock its
+screen**, not even before it suspends: its lock screen lost its config, and Noctalia
+only starts with a new session. Stay at the machine, run `./bootstrap.sh` and
+`./install.sh` directly after the pull, then log out.
+
+`bootstrap.sh` moves the files Matugen generated to
+`~/.local/state/dotfiles/matugen-backup` and removes the links of the old programs.
+All notifications now close after 6 seconds, critical ones too, and the bar shows
+window titles instead of app names, VRAM only in percent, and workspaces without
+numbers. By hand:
 
 - Choose the wallpaper again (`Super` `W`) and enable the `noctalia` theme in
   Vencord.
@@ -158,10 +171,11 @@ the links of the old programs. By hand:
 
   ```sh
   sudo pacman -Rns ironbar swaync swayosd matugen awww hyprlock hyprpolkitagent \
-      wlogout waypaper gtk-engine-murrine sassc
+      wlogout waypaper gtk-engine-murrine sassc tmux
   ```
 
-- Remove Oh My Fish: `rm -r ~/.local/share/omf ~/.config/omf`.
+- Remove Oh My Fish and the tmux plugins:
+  `rm -r ~/.local/share/omf ~/.config/omf ~/.tmux`.
 - Remove the downloaded themes: `~/.local/share/themes/Orchis*`,
   `~/.local/share/icons/Tela*`, `~/.local/share/icons/Qogir-white-cursors`.
 - SDDM keeps working with its last colors. After switching to greetd, remove
@@ -174,8 +188,8 @@ the links of the old programs. By hand:
 `tests/run.sh` checks syntax, package lists, templates and configs, and runs
 `bootstrap.sh` and `install.sh` in temporary home directories with fake system
 commands. It skips what the installed programs cannot check and says so. GitHub
-runs it on Arch for every push and once a week, to notice renamed packages and
-config keys.
+runs it on Arch for every push, and once a week because packages and their config
+keys change there. Widget names in the bar and what a keybind does are not checked.
 
 ## Claude Code
 
