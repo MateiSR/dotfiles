@@ -2,7 +2,13 @@
 
 mateisr.com
 
+Arch Linux with [Hyprland](https://hypr.land) and
+[Noctalia](https://docs.noctalia.dev) as the desktop shell, fish, kitty and
+Neovim. Dark only, with a pure black background for OLED panels.
+
 ## Install
+
+Enable `[multilib]` in `/etc/pacman.conf`, then:
 
 ```sh
 git clone https://github.com/MateiSR/dotfiles ~/dotfiles
@@ -10,89 +16,166 @@ cd ~/dotfiles
 ./install.sh --gpu nvidia
 ```
 
-Use `amd` or `intel` instead when appropriate. Omit `--gpu` to leave graphics
-drivers alone.
+| Option | Effect |
+|---|---|
+| `--gpu amd\|intel\|nvidia` | Install the matching graphics stack. Without it, drivers are left alone. |
+| `--with-xorg` | Add the Xorg paclist |
+| `--with-archiso` | Add the paclist of the Arch live image |
+| `--with-greeter` | Install and configure greetd with the Noctalia greeter |
+| `--dry-run` | Run the checks and print every action, change nothing |
 
-The installer updates the system with the default paclists, bootstraps `paru`,
-installs the AUR paclist, applies the dotfiles, and installs or updates:
+The script first checks that every package name still exists, that the dotfiles
+can be linked and that the plugin checkouts are clean. If anything is wrong it
+lists all problems and stops before changing the system. It then installs the
+paclists, `paru`, the AUR packages, the dotfiles, the Hyprland plugins and the
+tmux plugins, and validates the Hyprland and Noctalia configs at the end.
 
-- Qogir-white cursor, `Tela`/`Tela-dark` icons, and `Orchis-Dark-Compact`
-- Matugen color overrides for GTK 3, GTK 4, and libadwaita apps
-- `csgo-vulkan-fix` through HyprPM
-- Oh My Fish and tmux plugins
-- `split-monitor-workspaces` on the release branch matching Hyprland
-- SDDM Astronaut from upstream Git with Matugen wallpaper/colors
+Zed, Vivaldi, Discord, Docker, LaTeX and Rust are configured or used here but not
+in the paclists.
 
-It is safe to rerun after an update:
+`hyprpm` can only add a plugin from inside the Hyprland version that is
+installed. After a first install from a console, log in and run `install.sh`
+once more to get `csgo-vulkan-fix`.
+
+## Update
 
 ```sh
 git pull --ff-only
 ./install.sh --gpu nvidia
 ```
 
-Optional flags:
+`./bootstrap.sh` alone is enough when only config files changed. It links the
+files with stow, removes links to files that left the repo, and makes a running
+Noctalia render its templates again. `--dry-run` shows what it would do.
 
-```text
---with-xorg
---with-archiso
---without-omf
---dry-run
-```
+## Layout
 
-The default official paclists are Apps, Coding, Fonts, Hyprland, Multimedia,
-Network, and Print. The ArchISO and full Xorg lists are opt-in. Package commands
-use `--needed` and keep pacman/paru confirmation prompts.
+| Path | Content |
+|---|---|
+| `.config`, `.gitconfig`, `.tmux.conf` | Linked into `$HOME` |
+| `.config/noctalia` | Bar, shell, theme, palette and app templates |
+| `.config/hypr` | Hyprland, hypridle and the screen sharing portal |
+| `.config/dotfiles` | Scripts, wallpapers and the examples of the machine-local files |
+| `Paclists/Hyprland` | One package per line, sorted; one list per topic |
+| `system/greetd` | Installed to `/etc/greetd` by `--with-greeter` |
+| `extras/vivaldi` | Manual setup of the Vivaldi theme |
+| `tests` | Checks for all of the above |
 
 ## Machine configuration
 
-Edit the machine-local files created from the `.example` templates:
+`bootstrap.sh` creates these from the examples and never overwrites them. Git
+ignores them.
 
-- `~/.config/dotfiles/machine.lua` — monitors, GPU, workspace integration,
-  input devices, and per-machine autostart
-- `~/.config/dotfiles/git.conf` — git identity
-- `~/.config/dotfiles/scripts/gs_zipline_conf.sh` — Zipline upload key
+| File in `~/.config/dotfiles` | Content |
+|---|---|
+| `machine.lua` | Monitors, GPU, workspaces per monitor, input devices, autostart |
+| `git.conf` | Git identity |
+| `scripts/gs_zipline_conf.sh` | Zipline domain and upload key |
 
-`bootstrap.sh` can be run alone after repository updates. It uses Git history to
-remove links for deleted tracked files, links the current files, and refreshes
-generated configs:
+The comments in `machine.lua.example` explain every field, including the OLED
+settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
 
-```sh
-./bootstrap.sh
-```
+## Theme
 
-Fonts are defined in `.config/matugen/keywords.json`.
-
-## Desktop shell
-
-Ironbar is the top bar and owns the launcher and power controls. External
-DDC/CI brightness needs `ddcci-driver-linux-clemax-dkms-git`. SwayNC owns
-notification history, do-not-disturb, and the control center. SwayOSD shows
-volume, microphone, brightness, and lock-key feedback.
-
-Matugen generates the shared CSS palette for all three. Ironbar and SwayNC
-reload on change; SwayOSD picks it up on its next start.
-
-All three launch from `.config/hypr/execs.lua`. `Super+X` toggles the bar.
-Layouts live in `.config/ironbar`, `.config/swaync`, and `.config/swayosd`.
-
-## SDDM
-
-The installer updates
-[sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) from
-upstream Git and configures its wallpaper and colors from Matugen. Theme code is
-root-owned; generated files live in `/var/lib/matugen-sddm` and can be refreshed
-without `sudo`.
-
-Every `matugen image ...` run updates SDDM automatically. To reapply the last
-generated theme or select a new wallpaper directly:
+The colors come from `.config/noctalia/palettes/oled.json`. To change one, edit
+the file and run `./bootstrap.sh`, or with Noctalia running:
 
 ```sh
-~/.config/dotfiles/scripts/update-sddm-theme.sh
-~/.config/dotfiles/scripts/update-sddm-theme.sh /path/to/wallpaper
+noctalia msg config-reload
+noctalia msg templates-apply
 ```
 
-The installer does not enable a display manager. Enable SDDM for the next boot
-when needed with `sudo systemctl enable sddm`.
+- Terminal programs use the 16 terminal colors, which kitty gets from the palette.
+- Other apps get a file rendered from `.config/noctalia/templates`, registered in
+  `.config/noctalia/theme.toml`. The files appear when Noctalia starts for the
+  first time.
+- Three places hold their own colors: orange in `theme.toml`, because the palette
+  format has none, the black lock screen in `shell.toml`, and the window borders
+  and background in `.config/hypr/general.lua`.
+
+Changes made in the Noctalia settings window go to
+`~/.local/state/noctalia/settings.toml` and silently override the files in this
+repo. Move a setting you want to keep into `.config/noctalia` and delete it there.
+
+The fonts are Inter and JetBrainsMono Nerd Font.
+
+## Keys
+
+`Super` + key:
+
+| Key | Action |
+|---|---|
+| `Q` / `E` / `Z` | kitty / Nautilus / Zen |
+| `R` / `;` | Vicinae launcher / emoji search |
+| `X` / `W` | Toggle the bar / choose a wallpaper |
+| `C` | Close the window (also `Alt` `F4`) |
+| `` ` `` | Fullscreen |
+| `V` | Float at 70% of the screen, centered / tile again |
+| `P` | Pseudotile |
+| `Space` | Switch between the master and dwindle layouts |
+| `O` | Toggle the split direction (dwindle) |
+| `H` / `L` | Focus left / right |
+| `J` / `K` | Focus next / previous window |
+| `Shift` `H` `J` `K` `L` | Resize |
+| `Ctrl` `H` / `L` | Move the window to the monitor on the left / right |
+| `Shift` `Alt` `[` / `]` | Move the workspace to the monitor on the left / right |
+| `1` to `5`, wheel | Go to a workspace of the current monitor |
+| `Shift` `1` to `5` | Move the window to that workspace |
+| `A` / `Shift` `A` | Toggle the special workspace / move the window there |
+| Left / right mouse drag | Move / resize the window |
+| `Shift` `C` | Color picker |
+| `F12` | Pass all keys to the app, `Super` `Escape` ends it |
+| `M` | Exit Hyprland |
+
+| Key | Action |
+|---|---|
+| `Print` / `Shift` `Print` | Screenshot of a region / and upload it to Zipline |
+| `Alt` `Tab` | Switch between the primary and secondary monitor |
+| `Ctrl` `Alt` `Delete` | Session menu: `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
+| Media, volume, brightness, lock and calculator keys | As labelled |
+
+## Greeter
+
+`./install.sh --with-greeter` installs the Noctalia greeter, writes
+`/etc/greetd/config.toml` (the old file stays next to it as a numbered backup)
+and lets greetd unlock the GNOME keyring at login. It never enables or disables
+a display manager. It prints the two `systemctl` commands for that, to run when
+you are ready to reboot. To copy the wallpaper and colors to the login screen,
+use Settings → Security → Noctalia Greeter → Sync Now.
+
+## Coming from the Ironbar and Matugen setup
+
+Run `./install.sh` as usual, then log out and back in. `bootstrap.sh` moves the
+files Matugen generated to `~/.local/state/dotfiles/matugen-backup` and removes
+the links of the old programs. By hand:
+
+- Choose the wallpaper again (`Super` `W`) and enable the `noctalia` theme in
+  Vencord.
+- An old `machine.lua` keeps working, but variable refresh rate is no longer
+  forced on: add `vrr = 2` to each monitor, or
+  `hl.config({ misc = { vrr = 2 } })` above the `return`.
+- Uninstall what is no longer used. Leave out names that are not installed:
+
+  ```sh
+  sudo pacman -Rns ironbar swaync swayosd matugen awww hyprlock hyprpolkitagent \
+      wlogout waypaper gtk-engine-murrine sassc
+  ```
+
+- Remove Oh My Fish: `rm -r ~/.local/share/omf ~/.config/omf`.
+- Remove the downloaded themes: `~/.local/share/themes/Orchis*`,
+  `~/.local/share/icons/Tela*`, `~/.local/share/icons/Qogir-white-cursors`.
+- SDDM keeps working with its last colors. After switching to greetd, remove
+  `sddm`, `/etc/sddm.conf.d/*-dotfiles-*.conf`, `/var/lib/matugen-sddm`,
+  `/usr/share/sddm/themes/sddm-astronaut-theme` and
+  `~/.local/share/dotfiles/sources`.
+
+## Tests
+
+`tests/run.sh` checks syntax, package lists, templates and configs, and runs
+`bootstrap.sh` and `install.sh` in temporary home directories with fake system
+commands. It skips what the installed programs cannot check and says so. GitHub
+runs it on Arch for every push and once a week, to notice renamed packages and
+config keys.
 
 ## Claude Code
 
