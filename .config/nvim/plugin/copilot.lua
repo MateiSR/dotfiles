@@ -10,9 +10,9 @@ require("copilot").setup({
 		keymap = {
 			accept = "<C-j>",
 			accept_word = "<M-w>",
-			accept_line = "<M-l>",
-			next = "<M-]>",
-			prev = "<M-[>",
+			accept_line = "<M-;>",
+			next = "<M-.>",
+			prev = "<M-,>",
 			dismiss = "<C-]>",
 		},
 	},
