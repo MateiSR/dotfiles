@@ -154,10 +154,30 @@ use Settings → Security → Noctalia Greeter → Sync Now.
 
 ## Coming from the Ironbar and Matugen setup
 
-**From the `git pull` until you log in again, the running session cannot lock its
+Branch `v3` is the old setup. In a clean checkout of it:
+
+```sh
+dconf dump /org/gnome/desktop/interface/ > ~/v3-look.dconf
+git fetch && git switch v4
+./install.sh --dry-run --gpu nvidia
+./install.sh --gpu nvidia
+```
+
+**From `git switch` until you log in again, the running session cannot lock its
 screen**, not even before it suspends: its lock screen lost its config, and Noctalia
-only starts with a new session. Stay at the machine, run `./bootstrap.sh` and
-`./install.sh` directly after the pull, then log out.
+only starts with a new session. Stay at the machine and log out when it is done.
+
+To go back, log out afterwards as well:
+
+```sh
+git switch v3
+stow --no-folding -S -d "$PWD" -t ~ .
+./bootstrap.sh
+dconf load /org/gnome/desktop/interface/ < ~/v3-look.dconf
+```
+
+This works as long as the old packages and themes below are still installed. It does
+not remove the new packages or undo the system upgrade.
 
 `bootstrap.sh` moves the files Matugen generated to
 `~/.local/state/dotfiles/matugen-backup` and removes the links of the old programs.
