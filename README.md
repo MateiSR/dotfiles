@@ -165,7 +165,9 @@ git fetch && git switch v4
 
 **From `git switch` until you log in again, the running session cannot lock its
 screen**, not even before it suspends: its lock screen lost its config, and Noctalia
-only starts with a new session. Stay at the machine and log out when it is done.
+only starts with a new session. Stay at the machine and reboot when it is done: a new
+login is enough for the desktop, but brightness of external monitors needs `i2c-dev`,
+which `ddcutil` loads at boot.
 
 To go back, log out afterwards as well:
 
@@ -195,7 +197,8 @@ no longer transparent. By hand:
 
   ```sh
   sudo pacman -Rns ironbar swaync swayosd matugen awww hyprlock hyprpolkitagent \
-      wlogout waypaper gtk-engine-murrine sassc tmux
+      wlogout waypaper gtk-engine-murrine sassc tmux \
+      ddcci-driver-linux-clemax-dkms-git
   ```
 
 - Remove Oh My Fish and the tmux plugins:

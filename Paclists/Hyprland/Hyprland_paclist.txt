@@ -12,7 +12,6 @@ hyprpicker
 hyprpm
 libnotify
 libxdg-basedir
-linux-headers
 noctalia
 nwg-look
 ocean-sound-theme

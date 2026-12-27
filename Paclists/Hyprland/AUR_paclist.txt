@@ -1,4 +1,3 @@
-ddcci-driver-linux-clemax-dkms-git
 vicinae-bin
 wayfreeze
 zen-browser-bin
