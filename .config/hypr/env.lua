@@ -1,6 +1,6 @@
 -- Hyprland copies both cursor values to gsettings, so GTK apps follow them too.
-hl.env("XCURSOR_THEME", "Adwaita")
-hl.env("XCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("XCURSOR_SIZE", "22")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 

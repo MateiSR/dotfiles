@@ -1,2 +1,3 @@
+bibata-cursor-theme-bin
 vicinae-bin
 zen-browser-bin
