@@ -73,6 +73,7 @@ follow_focused_output = true
 
 [osd]
 position = "bottom_center"
+follow_focused_output = true
 
 [weather]
 enabled = false
