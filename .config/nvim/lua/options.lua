@@ -15,3 +15,4 @@ vim.opt.undofile = true
 vim.opt.updatetime = 250
 vim.opt.timeoutlen = 300
 vim.opt.termguicolors = true
+vim.opt.fillchars:append({ eob = " " })
