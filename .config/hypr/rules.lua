@@ -80,6 +80,14 @@ hl.window_rule({
 	move = { "monitor_w - window_w - 16", "monitor_h - window_h - 16" },
 })
 
+-- While 1Password is locked, its Quick Access opens empty behind the system prompt and grows
+-- without end. It stops while it is invisible, and it closes by itself when it loses focus.
+hl.window_rule({
+	name = "1password-quick-access",
+	match = { class = "^com\\.onepassword\\.OnePassword$", title = "^Quick Access.*$" },
+	opacity = "1 0",
+})
+
 hl.window_rule({
 	name = "cs2-tearing",
 	match = { class = "^(cs2)$" },
