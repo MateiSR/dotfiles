@@ -10,6 +10,7 @@ end = [
   "battery",
   "battery_2",
   "volume",
+  "caffeine",
   "notifications",
   "clock",
   "session",
