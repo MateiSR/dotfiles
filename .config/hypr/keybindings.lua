@@ -27,10 +27,22 @@ bind(mod .. " + SHIFT + V", "Clipboard history", "vicinae vicinae://launch/clipb
 bind(mod .. " + SHIFT + C", "Pick a color", "hyprpicker -a")
 bind("XF86Calculator", "Calculator", "qalculate-gtk")
 
-bind("Print", "Screenshot a region", scripts .. "gs_zipline.sh")
-bind("SHIFT + Print", "Screenshot a region and upload it", scripts .. "gs_zipline.sh --upload")
+bind("Print", "Screenshot a region", "noctalia msg screenshot-region")
+bind("ALT + Print", "Screenshot the window", "noctalia msg screenshot-window")
+bind("CTRL + Print", "Screenshot the monitor", "noctalia msg screenshot-fullscreen")
+bind(
+	"SHIFT + Print",
+	"Screenshot a region and upload it",
+	"noctalia msg screenshot-region --pipe-to-command --pipe-command " .. scripts .. "upload.sh"
+)
 bind(mod .. " + Print", "Screenshot a region and draw on it", "noctalia msg screenshot-region --annotate")
-bind(mod .. " + CTRL + Print", "Copy the text in a region", scripts .. "ocr.sh")
+bind(
+	mod .. " + CTRL + Print",
+	"Copy the text in a region",
+	"noctalia msg screenshot-region --no-save-to-file --no-copy-to-clipboard --pipe-to-command --pipe-command "
+		.. scripts
+		.. "ocr.sh"
+)
 bind(mod .. " + SHIFT + Print", "Start or stop recording the screen", scripts .. "record.sh")
 
 -- Saved settings, because the temporary bar-reserve-toggle ends up inverted once Noctalia

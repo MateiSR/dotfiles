@@ -160,10 +160,6 @@ if ! command -v paru >/dev/null; then
 	update_checkout https://aur.archlinux.org/paru.git "$paru_dir" master
 	run makepkg --dir "$paru_dir" -si --needed
 fi
-# Both own /usr/bin/wayfreeze, but neither package declares the conflict.
-if pacman -Q wayfreeze-git >/dev/null 2>&1; then
-	run sudo pacman -R wayfreeze-git
-fi
 run paru -S --needed paru "${aur_packages[@]}"
 
 step "Hyprland plugin"

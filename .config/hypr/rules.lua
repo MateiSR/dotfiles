@@ -8,10 +8,10 @@ hl.layer_rule({
 	no_anim = true,
 })
 
--- An animated overlay would end up in the screenshot. "selection" is slurp.
+-- An animated overlay would end up in the screenshot. "selection" is slurp, which the portal runs.
 hl.layer_rule({
 	name = "screenshot-tools-no-anim",
-	match = { namespace = "^(wayfreeze|selection|hyprpicker)$" },
+	match = { namespace = "^(selection|hyprpicker)$" },
 	no_anim = true,
 })
 

@@ -59,7 +59,7 @@ package_names_resolve() {
 
 # Only the migration in bootstrap.sh and the README may name them, and the tests.
 no_references_to_removed_programs() {
-	grep -rIniE '\b(ironbar|swaync|swayosd|matugen|orchis|sddm-astronaut|omf|awww|waypaper|wlogout|hyprlock)\b' . --exclude-dir=.git |
+	grep -rIniE '\b(ironbar|swaync|swayosd|matugen|orchis|sddm-astronaut|omf|awww|waypaper|wlogout|hyprlock|wayfreeze)\b' . --exclude-dir=.git |
 		absent -v '^\./(README\.md|bootstrap\.sh|tests/(static|bootstrap)\.sh):'
 }
 
@@ -91,9 +91,11 @@ started_programs_are_listed() {
 	# shellcheck disable=SC2016 # expands in the inner bash
 	while IFS= read -r -d '' command; do
 		command=${command/#\~/$HOME}
-		if [[ $command == "$HOME"/* ]]; then
-			[[ -x ${command%% *} ]] || echo "$command" >> "$TMP/programs"
-		else
+		# Also the scripts that a command hands to another program.
+		grep -oE '(~|/)[^ ]*/dotfiles/scripts/[^ ]+' <<<"$command" | while IFS= read -r script; do
+			[[ -x ${script/#\~/$HOME} ]] || echo "$script" >> "$TMP/programs"
+		done || true
+		if [[ $command != "$HOME"/* ]]; then
 			PATH=/nonexistent "$BASH" -c 'command_not_found_handle() { echo "$1" >> "$0"; }; eval "$1"' "$TMP/programs" "$command"
 		fi
 	done < "$TMP/commands"

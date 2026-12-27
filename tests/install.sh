@@ -71,9 +71,9 @@ install_reports_all_problems_before_any_change() {
 	fake_system
 	put .config/hypr/hyprland.lua mine
 	snapshot > "$TMP/before"
-	if output=$(REPOS="core extra" MISSING=wayfreeze ./install.sh 2>&1); then false; fi
+	if output=$(REPOS="core extra" MISSING=vicinae-bin ./install.sh 2>&1); then false; fi
 	grep "enable \[multilib\]" <<<"$output"
-	grep "not in the AUR: wayfreeze" <<<"$output"
+	grep "not in the AUR: vicinae-bin" <<<"$output"
 	grep "hyprland.lua" <<<"$output"
 	if output=$(MISSING=noctalia ./install.sh 2>&1); then false; fi
 	grep "target not found: noctalia" <<<"$output"

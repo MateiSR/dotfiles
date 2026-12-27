@@ -127,7 +127,9 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 | `Super` `Space` | Switch between the master and dwindle layouts |
 | `Super` `X` | Pin the bar of the focused monitor, or let it hide |
 | `Alt` `Tab` | Switch between the two monitors |
-| `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text, `Super` `Shift` records the screen |
+| `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text |
+| `Alt` `Print` / `Ctrl` `Print` | Screenshot the window / the monitor |
+| `Super` `Shift` `Print` | Start or stop recording the screen |
 | `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
 
 ## Terminal

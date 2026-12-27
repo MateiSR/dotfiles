@@ -1,3 +1,2 @@
 vicinae-bin
-wayfreeze
 zen-browser-bin
