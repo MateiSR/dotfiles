@@ -4,7 +4,9 @@ local commands = {
 	"hypridle",
 	-- Noctalia would also claim org.freedesktop.ScreenSaver, but does not tell hypridle about
 	-- inhibitors. hypridle has to own the name, or the screen locks while a browser plays video.
-	"gdbus wait --session --timeout 5 org.freedesktop.ScreenSaver; exec noctalia",
+	-- The loop brings the shell and its lock screen back after a crash, until the session ends.
+	"gdbus wait --session --timeout 5 org.freedesktop.ScreenSaver;"
+		.. " while ! noctalia && hyprctl version > /dev/null; do sleep 1; done",
 	"vicinae server",
 	"systemctl --user start gnome-keyring-daemon.service",
 
