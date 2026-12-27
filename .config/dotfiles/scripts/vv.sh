@@ -1,21 +1,33 @@
 #!/usr/bin/env bash
+# Open the "dev" tmux session, creating it first if needed. -r recreates it, -k kills it.
 set -euo pipefail
 
-SESSION="dev"
+session="dev"
+# "=" matches the exact name; a plain target would also match "development".
+target="=$session"
 
 case ${1:-} in
-	-r) tmux kill-session -t "$SESSION" 2>/dev/null || true ;;
-	-k) tmux kill-session -t "$SESSION" 2>/dev/null || true; exit ;;
-	"") ;;
-	*) printf 'usage: %s [-r|-k]\n' "$0" >&2; exit 2 ;;
+-r) tmux kill-session -t "$target" 2>/dev/null || true ;;
+-k)
+	tmux kill-session -t "$target" 2>/dev/null || true
+	exit
+	;;
+"") ;;
+*)
+	printf 'usage: %s [-r|-k]\n' "$0" >&2
+	exit 2
+	;;
 esac
 
-if ! tmux has-session -t "$SESSION" 2>/dev/null; then
-	tmux new-session -d -s "$SESSION" -n editor
-	tmux send-keys -t "$SESSION:editor" nvim Enter
-	tmux new-window -d -t "$SESSION" -n console
-	tmux new-window -d -t "$SESSION" -n top
-	tmux send-keys -t "$SESSION:top" btop Enter
+if ! tmux has-session -t "$target" 2>/dev/null; then
+	tmux new-session -d -s "$session" -n editor
+	tmux send-keys -t "$target:editor" nvim Enter
+	tmux new-window -d -t "$target:" -n console
+	tmux new-window -d -t "$target:" -n top
+	tmux send-keys -t "$target:top" btop Enter
 fi
 
-exec tmux attach-session -t "$SESSION"
+if [[ -n ${TMUX:-} ]]; then
+	exec tmux switch-client -t "$target"
+fi
+exec tmux attach-session -t "$target"

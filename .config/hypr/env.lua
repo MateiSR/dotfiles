@@ -1,24 +1,10 @@
-local machine = require("machine")
-
-hl.env("XDG_SESSION_TYPE", "wayland")
-
-if machine.gpu == "nvidia" then
-	hl.env("LIBVA_DRIVER_NAME", "nvidia")
-	hl.env("GBM_BACKEND", "nvidia-drm")
-	hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-	hl.env("NVD_BACKEND", "direct")
-
-	hl.config({
-		cursor = {
-			no_hardware_cursors = true,
-		},
-	})
-end
+-- Hyprland copies both cursor values to gsettings, so GTK apps follow them too.
+hl.env("XCURSOR_THEME", "Adwaita")
+hl.env("XCURSOR_SIZE", "24")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
-hl.env("XCURSOR_THEME", "Qogir-white-cursors")
-hl.env("XCURSOR_SIZE", "24")
-
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+-- The qt5ct plugin answers to this name as well.
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")

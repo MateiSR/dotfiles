@@ -1,42 +1,47 @@
 #!/usr/bin/env bash
+# Freeze the screen, let the user select a region, then save and/or copy it.
 set -euo pipefail
 
 usage() {
 	printf 'usage: %s [-save <filepath>] [-copy]\n' "$0" >&2
+	exit 2
 }
 
-(($#)) || { usage; exit 2; }
-
-temp_file=$(mktemp)
-freeze_pid=""
-cleanup() {
-	[[ -z $freeze_pid ]] || kill "$freeze_pid" 2>/dev/null || true
-	rm -f -- "$temp_file"
-}
-trap cleanup EXIT
-
-wayfreeze & freeze_pid=$!
-sleep 0.1
-grim -g "$(slurp)" "$temp_file" || { printf 'error: screenshot cancelled\n' >&2; exit 1; }
-kill "$freeze_pid" 2>/dev/null || true
-freeze_pid=""
-
+save_to=""
+copy=false
+(($#)) || usage
 while (($#)); do
 	case $1 in
 	-save)
-		(($# >= 2)) || { usage; exit 2; }
-		cp -- "$temp_file" "$2"
-		printf 'Screenshot saved to %s\n' "$2"
-		shift 2
-		;;
-	-copy)
-		wl-copy < "$temp_file"
-		printf 'Screenshot copied to clipboard\n'
+		(($# >= 2)) || usage
+		save_to=$2
 		shift
 		;;
-	*)
-		usage
-		exit 2
-		;;
+	-copy) copy=true ;;
+	*) usage ;;
 	esac
+	shift
 done
+
+image=$(mktemp)
+# wayfreeze runs the command once the screen is frozen, so read returns at that point.
+exec {frozen}< <(exec wayfreeze --after-freeze-cmd 'echo')
+freeze_pid=$!
+trap 'kill "$freeze_pid" 2>/dev/null || true; rm -f -- "$image"' EXIT
+read -r -u "$frozen" || printf 'warning: wayfreeze failed, the screen is not frozen\n' >&2
+
+region=$(slurp) || {
+	printf 'error: screenshot cancelled\n' >&2
+	exit 1
+}
+grim -g "$region" "$image"
+kill "$freeze_pid" 2>/dev/null || true
+
+if [[ -n $save_to ]]; then
+	cp -- "$image" "$save_to"
+	printf 'Screenshot saved to %s\n' "$save_to"
+fi
+if $copy; then
+	wl-copy --type image/png <"$image"
+	printf 'Screenshot copied to clipboard\n'
+fi

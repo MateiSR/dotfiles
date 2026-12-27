@@ -1,38 +1,53 @@
--- Machine-local config: cp machine.lua.example machine.lua and edit.
--- machine.lua is gitignored and must never be committed.
--- Every field is optional; without this file Hyprland boots with automatic
--- monitor setup, no NVIDIA env vars, no plugins and no extra autostart.
+-- Settings for this machine only. bootstrap.sh copies this file to machine.lua,
+-- which git ignores. Every field is optional; uncomment what applies.
+-- Output names: hyprctl monitors. Device names: hyprctl devices.
 return {
-	-- hl.monitor() is called for each entry.
-	monitors = {
-		{ output = "DP-5", mode = "preferred", position = "0x0", scale = "1" },
-		{ output = "HDMI-A-2", mode = "preferred", position = "auto", scale = "1" },
-	},
+	-- Each entry is passed to hl.monitor(). Without entries, Hyprland picks mode,
+	-- position and scale itself.
+	-- monitors = {
+	-- 	{
+	-- 		output = "DP-1",
+	-- 		mode = "preferred",
+	-- 		position = "0x0",
+	-- 		scale = "1",
+	-- 		vrr = 2, -- 0 off, 1 always, 2 fullscreen only (constant VRR can flicker on OLED)
+	-- 		bitdepth = 10, -- less banding in dark gradients
+	-- 		-- HDR content that runs fullscreen switches the monitor to HDR on its own.
+	-- 		-- To force HDR for the whole desktop instead:
+	-- 		-- cm = "hdr",
+	-- 		-- sdrbrightness = 1.2,
+	-- 	},
+	-- 	{ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "1" },
+	-- },
 
-	-- Primary output (xrandr --primary, split-monitor-workspaces priority).
-	primary = "DP-5",
-	-- Set to enable the ALT+TAB monitor toggle and workspace priority.
-	secondary = "HDMI-A-2",
+	-- Main output: X11 primary and first in the workspace order.
+	-- primary = "DP-1",
+	-- With both set, Alt+Tab jumps between the two.
+	-- secondary = "HDMI-A-1",
 
-	-- "nvidia" enables the NVIDIA env block (LIBVA/GBM/GLX/NVD).
-	gpu = "nvidia",
+	-- Sets the NVIDIA environment variables.
+	-- gpu = "nvidia",
 
-	-- split-monitor-workspaces integration (installed as a Lua package by install.sh).
+	-- Five workspaces per monitor (split-monitor-workspaces, cloned by install.sh).
 	plugins = true,
 
-	-- Input devices to disable, by Hyprland device name.
-	disabled_devices = {
-		"dualsense-wireless-controller-touchpad",
-		"sony-interactive-entertainment-dualsense-wireless-controller-touchpad",
-	},
+	-- Input devices to turn off.
+	-- disabled_devices = {
+	-- 	"dualsense-wireless-controller-touchpad",
+	-- 	"sony-interactive-entertainment-dualsense-wireless-controller-touchpad",
+	-- },
 
-	-- Absolute path to a shader, or nil.
-	screen_shader = os.getenv("HOME") .. "/.config/hypr/shaders/custom.glsl",
+	-- More contrast and saturation on every output.
+	-- screen_shader = os.getenv("HOME") .. "/.config/hypr/shaders/custom.glsl",
 
-	-- Extra per-machine autostart commands (run after the shared ones).
-	autostart = {
-		"wlsunset -S 09:00 -s 21:30",
-		"jamesdsp -t &",
-		"wpctl set-volume 87 1",
-	},
+	-- Commands to run at login, after the shared ones in execs.lua.
+	-- autostart = {
+	-- 	"wlsunset -S 09:00 -s 21:30",
+	-- 	"jamesdsp -t",
+	-- 	"wpctl set-volume 87 1",
+	-- },
 }
+
+-- OLED text: panels without a plain RGB stripe show color fringes with subpixel
+-- antialiasing. Turn it off in ~/.config/fontconfig/conf.d/10-grayscale.conf:
+--   <match target="font"><edit name="rgba" mode="assign"><const>none</const></edit></match>

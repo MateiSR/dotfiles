@@ -1,5 +1,3 @@
-local colors = require("matugen")
-
 hl.config({
 	input = {
 		sensitivity = -0.2,
@@ -7,18 +5,25 @@ hl.config({
 	},
 
 	general = {
+		-- gaps_in counts per window edge, so windows sit 8px apart, same as gaps_out.
 		gaps_in = 4,
-		gaps_out = 6,
+		gaps_out = 8,
 		border_size = 1,
 		resize_on_border = true,
 
 		col = {
-			inactive_border = colors.outline,
-			active_border = colors.primary,
+			active_border = "rgb(5A5A5F)",
+			inactive_border = "rgb(1C1C1F)",
 		},
 
 		layout = "master",
 		allow_tearing = true,
+	},
+
+	decoration = {
+		rounding = 8,
+		shadow = { enabled = false },
+		blur = { enabled = false },
 	},
 
 	dwindle = {
@@ -26,29 +31,20 @@ hl.config({
 	},
 
 	master = {
-		new_on_top = false,
 		mfact = 0.5,
 	},
 
 	misc = {
-		vrr = 2,
-		focus_on_activate = true,
-		animate_manual_resizes = false,
-		animate_mouse_windowdragging = false,
-		enable_swallow = false,
-
+		background_color = "rgb(000000)",
 		disable_hyprland_logo = true,
 		force_default_wallpaper = 0,
-		on_focus_under_fullscreen = 2,
-		allow_session_lock_restore = true,
 
+		focus_on_activate = true,
 		initial_workspace_tracking = false,
+		allow_session_lock_restore = true,
 	},
 
-	debug = {
-		vfr = true,
+	xwayland = {
+		force_zero_scaling = true,
 	},
 })
-
--- replaces dwindle.special_scale_factor = 0.8: 10% inset per side on 1920x1020 usable
-hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 102, right = 192, bottom = 102, left = 192 } })

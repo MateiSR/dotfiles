@@ -1,26 +1,40 @@
 #!/usr/bin/env bash
+# Save and copy a screenshot. With --upload, send it to Zipline and copy the URL instead.
 set -euo pipefail
 
-source "$HOME/.config/dotfiles/scripts/gs_zipline_conf.sh"
+# Started from a keybind, so stderr alone would go unseen.
+fail() {
+	printf 'error: %s\n' "$1" >&2
+	notify-send --urgency=critical Screenshot "$1"
+	exit 1
+}
 
 case ${1:-} in
-	""|--upload) ;;
-	*) printf 'usage: %s [--upload]\n' "$0" >&2; exit 2 ;;
+"" | --upload) ;;
+*)
+	printf 'usage: %s [--upload]\n' "$0" >&2
+	exit 2
+	;;
 esac
 
-install -d "$(dirname "$FILE")"
+config="$HOME/.config/dotfiles/scripts/gs_zipline_conf.sh"
+[[ -f $config ]] || fail "$config is missing. Run bootstrap.sh."
+# shellcheck source=/dev/null
+source "$config"
+
+mkdir -p "$(dirname "$FILE")"
 "$SCREENSHOT_SCRIPT" -save "$FILE" -copy
-[[ -f $FILE ]] || { printf 'error: screenshot was not saved\n' >&2; exit 1; }
 
 [[ ${1:-} == --upload ]] || exit 0
-[[ -n $KEY && -n $DOMAIN ]] || { printf 'error: Zipline KEY and DOMAIN are required\n' >&2; exit 1; }
+[[ -n $KEY && -n $DOMAIN ]] || fail "Not uploaded: set KEY and DOMAIN in $config"
 
-if ! URL=$(curl --fail --silent --show-error \
-	-H "authorization: $KEY" \
-	-F "file=@$FILE" "https://$DOMAIN/api/upload" \
-	| jq -er '.files[0].url | select(type == "string" and length > 0)'); then
-	printf 'error: upload failed\n' >&2
-	exit 1
-fi
-printf '%s' "$URL" | wl-copy
-printf 'URL copied to clipboard: %s\n' "$URL"
+# The header comes from a file descriptor to keep the key out of the process list.
+url=$(
+	curl --fail --silent --show-error \
+		--header @<(printf 'authorization: %s\n' "$KEY") \
+		--form "file=@$FILE" "https://$DOMAIN/api/upload" |
+		jq -er '.files[0].url | strings | select(. != "")'
+) || fail "Upload to $DOMAIN failed. The screenshot is in $FILE"
+
+printf '%s' "$url" | wl-copy
+printf 'URL copied to clipboard: %s\n' "$url"

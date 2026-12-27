@@ -1,28 +1,31 @@
-local colors = require("matugen")
 local machine = require("machine")
 
-local function shell_quote(value)
-	return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
-end
+local commands = {
+	"hypridle",
+	-- Noctalia would also claim org.freedesktop.ScreenSaver, but does not tell hypridle about
+	-- inhibitors. hypridle has to own the name, or the screen locks while a browser plays video.
+	"gdbus wait --session --timeout 5 org.freedesktop.ScreenSaver; exec noctalia",
+	"vicinae server",
+	"systemctl --user start gnome-keyring-daemon.service",
+
+	"gsettings set org.gnome.desktop.interface font-name 'Inter 11'",
+	"gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'",
+	"gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'",
+
+	-- plugins.lua sets up split-monitor-workspaces on this reload, even without hyprpm.
+	"hyprpm reload -n; hyprctl reload",
+}
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("swaync")
-	hl.exec_cmd("awww-daemon &")
-	hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
-	hl.exec_cmd("systemctl --user start gnome-keyring-daemon.service")
+	for _, command in ipairs(commands) do
+		hl.exec_cmd(command)
+	end
 
-	hl.exec_cmd("swayosd-server &")
-	hl.exec_cmd("vicinae server &")
-	-- The palette on disk is already current; awww just needs the image back.
-	-- Its client fails fast when the daemon socket is missing, so poll for it.
-	local restore = "for _ in $(seq 25); do awww query >/dev/null 2>&1 && break; sleep 0.2; done; "
-		.. 'exec awww img --transition-type center "$1"'
-	hl.exec_cmd("sh -c " .. shell_quote(restore) .. " awww " .. shell_quote(colors.image))
-	hl.exec_cmd("ironbar")
-	hl.exec_cmd("hypridle")
-	hl.exec_cmd("hyprpm reload -n && hyprctl reload")
+	if machine.primary then
+		hl.exec_cmd("xrandr --output " .. machine.primary .. " --primary")
+	end
 
-	for _, cmd in ipairs(machine.autostart or {}) do
-		hl.exec_cmd(cmd)
+	for _, command in ipairs(machine.autostart or {}) do
+		hl.exec_cmd(command)
 	end
 end)
