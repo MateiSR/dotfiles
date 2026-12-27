@@ -1,9 +1,10 @@
 # shellcheck shell=bash
 # Checks of the files themselves. Sourced by run.sh.
 
-# files PATTERN: templates are not valid until they are rendered.
+# files PATTERN: templates are not valid until they are rendered, and the Zipline
+# config is a machine-local file that git ignores.
 files() {
-	find . \( -path ./.git -o -path ./.config/noctalia/templates \) -prune -o -type f -name "$1" -print0
+	find . \( -path ./.git -o -path ./.config/noctalia/templates -o -name gs_zipline_conf.sh \) -prune -o -type f -name "$1" -print0
 }
 
 shell_syntax() { files '*.sh' | xargs -0 -n1 bash -n; }

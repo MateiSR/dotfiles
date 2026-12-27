@@ -12,6 +12,13 @@ fake_system() {
 		ln -s "$REPO/tests/fake-command.sh" "$bin/$name"
 	done
 	export PATH=$bin:$PATH LOG=$bin/log
+	# Hides an installed paru until the fake makepkg has "built" one, so that the
+	# real one never runs.
+	# shellcheck disable=SC2329 # install.sh calls it
+	command() {
+		[[ $* != "-v paru" || -e ${LOG%/*}/paru ]] && builtin command "$@"
+	}
+	export -f command
 	: > "$LOG"
 	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d"
 	echo stock > "$HOME/fake-etc/greetd/config.toml"

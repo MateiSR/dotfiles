@@ -13,6 +13,8 @@ export HOME=$TMP/home XDG_RUNTIME_DIR=$TMP/runtime
 mkdir -m 700 "$HOME" "$XDG_RUNTIME_DIR"
 unset HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY DISPLAY
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME
+# Inside a session, zellij acts on that session instead of checking its config.
+unset "${!ZELLIJ@}"
 
 passed=0 failed=0 skipped=0
 
