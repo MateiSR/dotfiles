@@ -1,0 +1,46 @@
+# Working on these dotfiles
+
+This repo is a live `$HOME`: `bootstrap.sh` links it with GNU Stow, so an edit to a
+linked file takes effect at once, on the machine it is made on. `README.md` explains
+the setup itself. Follow `.claude/rules/` too, whichever agent you are.
+`CLAUDE.md` only imports this file.
+
+## Commands
+
+```sh
+tests/run.sh              # every check; says what it skipped for lack of a program
+./bootstrap.sh --dry-run  # what would be linked, moved or removed
+./install.sh --dry-run    # package names, checkouts and every action
+```
+
+Run `tests/run.sh` before each commit. A check that would have caught a bug belongs in
+`tests/` in the same commit as the fix.
+
+## Rules
+
+- Existing keybinds are muscle memory. Do not move or drop one without being asked.
+  New binds need a free key and a `description`, which the cheat sheet (`Super+/`) shows.
+- Colors have one source, `.config/noctalia/palettes/oled.json`. Terminal programs use
+  the 16 ANSI colors, never hex. Other apps get a template in `.config/noctalia/templates`.
+- The look is flat and quiet: true black, hairline neutral borders, one accent for focus
+  and toggles. No gradients, glow, blur, floating pills or decorative icons.
+- A Noctalia template must write to an untracked path. Its output and hooks follow
+  symlinks, so a tracked path would change this repo at runtime.
+- Monitors, scaling, VRR, HDR and GPU settings belong in `machine.lua`, which is ignored
+  by git. Its fields are a contract with existing machines: add, do not rename.
+- Never enable or disable a display manager from a script.
+- A new file or directory at the root needs an entry in `.stow-local-ignore`, unless it
+  should appear in `$HOME`.
+
+## Traps
+
+- Hyprland is configured through its Lua API only, Noctalia through the v5 TOML keys.
+  Most examples online use `hyprland.conf` or Noctalia v4 (Quickshell, JSON).
+- `noctalia config validate` exits 0 on unknown keys and wrong values; read its output.
+  It does not notice unknown widget names at all.
+- A palette without its `terminal` block is silently replaced by the built-in one.
+- `Hyprland --verify-config` never runs `hl.on` handlers or function binds.
+  `tests/hyprland.lua` does.
+- `nvim --headless` exits 0 on Lua errors, and `fish -n a b` checks only `a`.
+- Changes made in the Noctalia settings window, and `noctalia msg config-set`, land in
+  `~/.local/state/noctalia/settings.toml` and win over this repo.
