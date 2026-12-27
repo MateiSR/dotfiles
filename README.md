@@ -224,7 +224,8 @@ keys change there. Widget names in the bar and what a keybind does are not check
 `.config/dotfiles/claude/statusline.sh` is the status line, and the
 `agent-statusline` mod beside it makes the line follow the subagent whose
 transcript is open and counts active agents. Point `~/.claude/settings.json`
-at both:
+at both, then restart Claude Code. It ignores the `env` line in a project's
+`.claude/settings.json`, such as the one in this repo:
 
 ```json
 "env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/dotfiles/claude/agent-statusline" },
