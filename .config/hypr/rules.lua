@@ -64,12 +64,20 @@ hl.window_rule({
 	float = true,
 })
 
+-- Apps may not maximize themselves over the other windows.
+hl.window_rule({
+	name = "no-maximize",
+	match = { class = ".*" },
+	suppress_event = "maximize",
+})
+
 hl.window_rule({
 	name = "picture-in-picture",
 	match = { title = "^Picture.in.[Pp]icture$" },
 	float = true,
 	pin = true,
 	keep_aspect_ratio = true,
+	move = { "monitor_w - window_w - 16", "monitor_h - window_h - 16" },
 })
 
 hl.window_rule({

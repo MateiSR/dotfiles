@@ -8,6 +8,8 @@ hl.config({
 	input = {
 		sensitivity = -0.2,
 		accel_profile = "flat",
+		-- Back to the window used before, not to whichever is next to it.
+		focus_on_close = 2,
 	},
 
 	general = {
@@ -16,6 +18,7 @@ hl.config({
 		gaps_out = 8,
 		border_size = 1,
 		resize_on_border = true,
+		snap = { enabled = true, respect_gaps = true },
 
 		col = {
 			active_border = colors.active_border,
@@ -38,6 +41,11 @@ hl.config({
 
 	master = {
 		mfact = 0.5,
+	},
+
+	binds = {
+		-- Super+click without moving the mouse leaves a tiled window in place.
+		drag_threshold = 10,
 	},
 
 	misc = {
