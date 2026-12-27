@@ -46,6 +46,8 @@ hl.config({
 	binds = {
 		-- Super+click without moving the mouse leaves a tiled window in place.
 		drag_threshold = 10,
+		-- The scratchpad closes when you switch workspace instead of following along.
+		hide_special_on_workspace_change = true,
 	},
 
 	misc = {
