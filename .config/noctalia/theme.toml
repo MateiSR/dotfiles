@@ -55,6 +55,11 @@ output_path = "$XDG_CONFIG_HOME/vivaldi/mods/noctalia.css"
 input_path = "templates/vencord.css"
 output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"
 
+# Spotifast watches this folder and lists the themes by file name.
+[theme.templates.user.spotifast]
+input_path = "templates/spotifast.json"
+output_path = "$XDG_CONFIG_HOME/spotifast/themes/Noctalia.json"
+
 [theme.templates.user.zen]
 input_path = "templates/zen.css"
 output_path = "$XDG_CONFIG_HOME/zen/noctalia.css"
