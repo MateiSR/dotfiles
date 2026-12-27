@@ -1,9 +1,10 @@
-starship init fish | source
-
-set -x LANG en_US.UTF-8
-set -x EDITOR /usr/bin/nvim
-set -x GPG_TTY (tty)
-fish_add_path --path $HOME/.bun/bin $HOME/.local/bin
+set -gx LANG en_US.UTF-8
+set -gx EDITOR /usr/bin/nvim
+set -gx MANPAGER 'nvim +Man!'
+set -gx GPG_TTY (tty)
+set -gx BAT_THEME ansi
+set -gx FZF_DEFAULT_OPTS '--color=base16'
+fish_add_path --path --move ~/.local/bin ~/.bun/bin
 set -g fish_greeting
 set -g fish_key_bindings fish_vi_key_bindings
 
@@ -15,7 +16,7 @@ alias gca='git commit -a -m'
 alias gp='git push origin HEAD'
 alias gpu='git pull origin'
 alias gst='git status'
-alias glog="git log --graph --topo-order --pretty='%w(100,0,6)%C(yellow)%h%C(bold)%C(black)%d %C(cyan)%ar %C(green)%an%n%C(bold)%C(white)%s %N' --abbrev-commit"
+alias glog="git log --graph --topo-order --pretty='%w(100,0,6)%C(yellow)%h%C(brightblack)%d %C(cyan)%ar %C(green)%an%n%C(bold)%C(white)%s %N' --abbrev-commit"
 alias gdiff='git diff'
 alias gco='git checkout'
 alias gb='git branch'
@@ -56,23 +57,17 @@ function cx
     cd $argv; and la
 end
 function fcd
-    cd (find . -type d -not -path '*/.*' | fzf); and la
+    set -l dir (find . -type d -not -path '*/.*' | fzf); and cd $dir; and la
 end
 function f
-    find . -type f -not -path '*/.*' | fzf | wl-copy
+    set -l file (find . -type f -not -path '*/.*' | fzf); and wl-copy $file
 end
 function fv
-    nvim (find . -type f -not -path '*/.*' | fzf)
+    set -l file (find . -type f -not -path '*/.*' | fzf); and nvim $file
 end
 
-zoxide init fish | source
-alias cd="z"
-
-set -g theme_color_scheme dark
-set -g theme_nerd_fonts yes
-
-set -gx MANPAGER 'nvim +Man!'
-
-
-# Added by Antigravity CLI installer
-set -gx PATH "/home/matei/.local/bin" $PATH
+if status is-interactive
+    starship init fish | source
+    zoxide init fish | source
+    alias cd='z'
+end

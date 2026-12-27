@@ -120,7 +120,7 @@
       "space a a": "agent::ToggleFocus",
       "ctrl-\\": "workspace::ToggleRightDock",
       "space a t": "workspace::ToggleRightDock",
-      "space a e": "assistant::InlineAssist",
+      "space a e": "agent::AddSelectionToThread",
       "space g g": [
         "task::Spawn",
         {
