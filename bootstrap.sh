@@ -1,47 +1,97 @@
 #!/usr/bin/env bash
+# Links the repo into $HOME. Safe to rerun. --dry-run only reports.
 set -euo pipefail
+
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-STOW_DIR=$(dirname -- "$ROOT")
-STOW_PACKAGE=$(basename -- "$ROOT")
-simulation=""
+STOW=(stow --no-folding -S -d "$(dirname -- "$ROOT")" -t "$HOME")
+PACKAGE=$(basename -- "$ROOT")
+BACKUP_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/matugen-backup
 
-command -v stow >/dev/null || { echo "install stow first: pacman -S stow" >&2; exit 1; }
+# Real files that Matugen generated in $HOME before Noctalia replaced it.
+# Some sit exactly where the repo now has a tracked file.
+MATUGEN_OUTPUTS=(
+	.cache/matugen/sddm-astronaut.conf
+	.config/Vencord/themes/midnight-discord.css
+	.config/btop/themes/matugen.theme
+	.config/gtk-3.0/gtk.css
+	.config/gtk-4.0/colors.css
+	.config/hypr/matugen.conf
+	.config/hypr/matugen.lua
+	.config/ironbar/matugen.css
+	.config/kitty/matugen.conf
+	.config/nvim/matugen.lua
+	.config/qt5ct/colors/matugen.conf
+	.config/qt6ct/colors/matugen.conf
+	.config/starship.toml
+	.config/swaync/matugen.css
+	.config/swayosd/matugen.css
+	.config/vivaldi/mods/matugen.css
+	.config/wlogout/matugen.css
+	.config/zed/themes/matugen.json
+	.config/zellij/themes/matugen.kdl
+	.local/share/vicinae/themes/matugen.toml
+)
 
-if ! simulation=$(stow --simulate --no-folding -S -d "$STOW_DIR" -t "$HOME" "$STOW_PACKAGE" 2>&1); then
-	printf '%s\n' "$simulation" >&2
+case ${1:-} in
+	"") dry_run=false ;;
+	--dry-run) dry_run=true ;;
+	*) printf 'usage: %s [--dry-run]\n' "$0" >&2; exit 2 ;;
+esac
+
+command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
+
+outdated=()
+for file in "${MATUGEN_OUTPUTS[@]}"; do
+	if [[ -f $HOME/$file && ! -L $HOME/$file ]]; then
+		outdated+=("$file")
+	fi
+done
+
+# The outdated files are about to move, so they do not count as conflicts.
+simulate=("${STOW[@]}" --simulate "${outdated[@]/#/--ignore=}" "$PACKAGE")
+if ! conflicts=$("${simulate[@]}" 2>&1); then
+	printf '%s\n' "$conflicts" >&2
 	exit 1
 fi
 
-# Stow only knows the package's current contents, so a file deleted from the
-# repo leaves its link behind — dangling, and still pointing into $ROOT.
-prune_stale_links() {
-	find "$@" -xtype l -exec sh -c \
-		'case $(realpath -m -- "$1") in "$0"/*) printf "UNLINK: %s\n" "$1"; rm -f -- "$1";; esac' \
-		"$ROOT" {} \;
-}
-prune_stale_links "$HOME" -maxdepth 1
-shopt -s dotglob nullglob
-for dir in "$HOME"/*/; do
-	if [[ -d $ROOT/${dir#"$HOME/"} ]]; then
-		prune_stale_links "$dir"
-	fi
-done
-shopt -u dotglob nullglob
-
-stow --no-folding -S -v -d "$STOW_DIR" -t "$HOME" "$STOW_PACKAGE"
-
-cp -n "$ROOT/.config/dotfiles/machine.lua.example" "$HOME/.config/dotfiles/machine.lua"
-cp -n "$ROOT/.config/dotfiles/git.conf.example" "$HOME/.config/dotfiles/git.conf"
-cp -n "$ROOT/.config/dotfiles/scripts/gs_zipline_conf_example.sh" "$HOME/.config/dotfiles/scripts/gs_zipline_conf.sh"
-cp -n "$ROOT/.config/waypaper/config.ini.example" "$HOME/.config/waypaper/config.ini"
-
-# Re-theme from the wallpaper actually in use; the example only seeds run one.
-wallpaper=$(sed -n 's/^wallpaper = //p' "$HOME/.config/waypaper/config.ini" 2>/dev/null || true)
-if [[ -n $wallpaper ]]; then
-	matugen image "${wallpaper/#\~/$HOME}" --source-color-index 0 || true
+if $dry_run; then
+	"${simulate[@]}" -v
+	((${#outdated[@]} == 0)) || printf 'BACK UP: %s\n' "${outdated[@]}"
+	exit 0
 fi
 
-echo
-echo "Done. Now edit for this machine:"
-echo "  ~/.config/dotfiles/machine.lua   (monitors, gpu, plugins, autostart)"
-echo "  ~/.config/dotfiles/git.conf      (git identity)"
+for file in "${outdated[@]}"; do
+	install -d -- "$(dirname -- "$BACKUP_DIR/$file")"
+	mv -v --backup=numbered -- "$HOME/$file" "$BACKUP_DIR/$file"
+done
+
+"${STOW[@]}" -v "$PACKAGE"
+
+# Stow only looks at what the repo contains now, so links to files that were
+# deleted from the repo stay behind, dangling.
+repo=$(realpath -- "$ROOT")
+while IFS= read -r -d '' link; do
+	if [[ $(realpath -m -- "$link") == "$repo"/* ]]; then
+		rm -v -- "$link"
+	fi
+done < <(find "$HOME" -maxdepth 1 -xtype l -print0; find "$HOME/.config" -xtype l -print0)
+
+copy_example() {
+	[[ -e $HOME/.config/dotfiles/$2 ]] || cp -v -- "$ROOT/.config/dotfiles/$1" "$HOME/.config/dotfiles/$2"
+}
+copy_example machine.lua.example machine.lua
+copy_example git.conf.example git.conf
+copy_example scripts/gs_zipline_conf_example.sh scripts/gs_zipline_conf.sh
+
+if noctalia msg status >/dev/null 2>&1; then
+	noctalia msg config-reload
+	noctalia msg templates-apply
+fi
+
+cat <<-'NEXT'
+
+	Done. Machine settings, not tracked by git:
+	  ~/.config/dotfiles/machine.lua                  monitors, gpu, plugins, autostart
+	  ~/.config/dotfiles/git.conf                     git identity
+	  ~/.config/dotfiles/scripts/gs_zipline_conf.sh   Zipline upload key
+NEXT

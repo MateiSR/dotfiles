@@ -1,0 +1,149 @@
+# shellcheck shell=bash
+# Checks of the files themselves. Sourced by run.sh.
+
+# files PATTERN: templates are not valid until they are rendered.
+files() {
+	find . \( -path ./.git -o -path ./.config/noctalia/templates \) -prune -o -type f -name "$1" -print0
+}
+
+shell_syntax() { files '*.sh' | xargs -0 -n1 bash -n; }
+shell_lint() { files '*.sh' | xargs -0 shellcheck --exclude=SC1091; }
+fish_syntax() { files '*.fish' | xargs -0 -n1 fish -n; }
+lua_syntax() { { files '*.lua'; files '*.lua.example'; } | xargs -0 -n1 luac -p; }
+
+toml_syntax() {
+	files '*.toml' | xargs -0 python3 -c '
+import sys, tomllib
+for path in sys.argv[1:]:
+	try:
+		tomllib.load(open(path, "rb"))
+	except tomllib.TOMLDecodeError as error:
+		sys.exit(f"{path}: {error}")'
+}
+
+# Zed allows trailing commas in its JSON files.
+json_syntax() {
+	local file
+	while IFS= read -r -d '' file; do
+		echo "$file"
+		if [[ $file == ./.config/zed/* ]]; then
+			sed -zE 's/,(\s*[]}])/\1/g' "$file" | jq empty
+		else
+			jq empty "$file"
+		fi
+	done < <(files '*.json')
+}
+
+paclists_are_sorted_lists() {
+	local list
+	for list in Paclists/Hyprland/*; do
+		LC_ALL=C sort --unique --check "$list"
+		absent -n '^$|\s' "$list"
+	done
+}
+
+# The ArchISO list mirrors the upstream live image, so it may repeat others.
+paclists_do_not_overlap() {
+	local duplicates
+	duplicates=$(find Paclists/Hyprland -name '*.txt' ! -name 'ArchISO*' -exec cat {} + | sort | uniq -d)
+	echo "$duplicates"
+	[[ -z $duplicates ]]
+}
+
+package_names_resolve() {
+	local gpu
+	for gpu in amd intel nvidia; do
+		./install.sh --dry-run --gpu "$gpu" --with-xorg --with-archiso --with-greeter
+	done
+}
+
+# Only the migration in bootstrap.sh and the README may name them, and the tests.
+no_references_to_removed_programs() {
+	grep -rIniE '\b(ironbar|swaync|swayosd|matugen|orchis|sddm-astronaut|omf|awww|waypaper|wlogout|hyprlock)\b' . --exclude-dir=.git |
+		absent -v '^\./(README\.md|bootstrap\.sh|tests/(static|bootstrap)\.sh):'
+}
+
+configs_validate() {
+	./bootstrap.sh
+	tests/validate-config.sh
+	cp tests/machine.lua "$HOME/.config/dotfiles/machine.lua"
+	tests/validate-config.sh
+}
+
+# Each run repeats because the first one marks the session as started, which makes
+# plugins.lua set up split-monitor-workspaces.
+hyprland_callbacks_run() {
+	local machine split=$HOME/.config/hypr/plugins/split-monitor-workspaces/lua
+	export HYPRLAND_INSTANCE_SIGNATURE=test
+	./bootstrap.sh
+	mkdir -p "$split" "$XDG_RUNTIME_DIR/hypr/test"
+	echo 'return setmetatable({}, { __index = function() return function() return function() end end end })' \
+		> "$split/split-monitor-workspaces.lua"
+	for machine in .config/dotfiles/machine.lua.example tests/machine.lua none; do
+		rm -f "$HOME/.config/dotfiles/machine.lua" "$XDG_RUNTIME_DIR/hypr/test/.started"
+		[[ $machine == none ]] || cp "$machine" "$HOME/.config/dotfiles/machine.lua"
+		lua tests/hyprland.lua
+		lua tests/hyprland.lua
+	done
+}
+
+# Turns the templates registered in the Noctalia config into a file for
+# "noctalia theme --config" that renders them all into one directory.
+template_config() {
+	python3 -c '
+import json, pathlib, sys, tomllib
+config = pathlib.Path(".config/noctalia").resolve()
+registered = {}
+for path in sorted(config.glob("*.toml")):
+	registered.update(tomllib.loads(path.read_text()).get("theme", {}).get("templates", {}))
+for name, color in registered.get("custom_colors", {}).items():
+	print(f"[config.custom_colors.{name}]")
+	for key, value in color.items():
+		print(f"{key} = {json.dumps(value)}")
+for name, template in registered["user"].items():
+	source = config / template["input_path"]
+	output = pathlib.Path(sys.argv[1], source.name)
+	print(f"[templates.{name}]")
+	print(f"input_path = {json.dumps(str(source))}")
+	print(f"output_path = {json.dumps(str(output))}")' "$1"
+}
+
+templates_render() {
+	local out
+	out=$(mktemp -d -p "$TMP")
+	template_config "$out" > "$TMP/templates.toml"
+	noctalia theme --theme-json .config/noctalia/palettes/oled.json --config "$TMP/templates.toml"
+	diff <(ls "$out") <(ls .config/noctalia/templates)
+	cd "$out" || return
+	json_syntax
+	toml_syntax
+	lua_syntax
+}
+
+# Noctalia silently falls back to its own palette without this block.
+palette_has_terminal_colors() {
+	jq -e '.dark.terminal | (.normal | length == 8) and (.bright | length == 8)' .config/noctalia/palettes/oled.json
+}
+
+check "shell syntax" "" shell_syntax
+check "shellcheck" "shellcheck" shell_lint
+check "fish syntax" "fish" fish_syntax
+check "lua syntax" "luac" lua_syntax
+check "toml syntax" "python3" toml_syntax
+check "json syntax" "jq" json_syntax
+check "paclists are sorted, one name per line" "" paclists_are_sorted_lists
+check "no package is in two paclists" "" paclists_do_not_overlap
+if ! command -v pacman >/dev/null; then
+	skip "package names resolve" "pacman is not installed"
+elif ! grep -qx multilib <<<"$(pacman-conf --repo-list)"; then
+	skip "package names resolve" "multilib is not enabled"
+elif ((EUID == 0)); then
+	skip "package names resolve" "install.sh does not run as root"
+else
+	check "package names resolve" "" package_names_resolve
+fi
+check "no references to removed programs" "" no_references_to_removed_programs
+check "noctalia palette has terminal colors" "jq" palette_has_terminal_colors
+check "noctalia templates render" "noctalia python3 jq luac diff" templates_render
+check "hyprland binds and event handlers run" "stow lua Hyprland" hyprland_callbacks_run
+check "noctalia and hyprland configs validate" "stow noctalia Hyprland" configs_validate

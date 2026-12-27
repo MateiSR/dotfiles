@@ -1,4 +1,3 @@
-xorg-xwayland
 xorg-server
 xorg-xinit
 xorg-xkill

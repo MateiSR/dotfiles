@@ -6,7 +6,7 @@ b43-fwcutter
 base
 bind
 brltty
-broadcom-wl
+broadcom-wl-dkms
 btrfs-progs
 clonezilla
 cloud-init
@@ -29,7 +29,6 @@ exfatprogs
 f2fs-tools
 fatresize
 fsarchiver
-openbsd-netcat
 gpart
 gpm
 gptfdisk
@@ -77,9 +76,12 @@ ntfs-3g
 nvme-cli
 open-iscsi
 open-vm-tools
+openbsd-netcat
 openconnect
 openssh
 openvpn
+os-prober
+pacman-contrib
 partclone
 parted
 partimage
@@ -121,5 +123,3 @@ wvdial
 xfsprogs
 xl2tpd
 zsh
-os-prober
-pacman-contrib

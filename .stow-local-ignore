@@ -4,6 +4,7 @@
 .+~
 ^/README.*
 ^/Paclists
+^/\.github
 ^/\.stow-local-ignore
 ^/bootstrap\.sh
 ^/install\.sh
@@ -13,4 +14,3 @@
 ^/\.config/dotfiles/machine\.lua$
 ^/\.config/dotfiles/git\.conf$
 ^/\.config/dotfiles/scripts/gs_zipline_conf\.sh$
-^/\.config/waypaper/config\.ini$

@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  # Arch keeps moving, so renamed packages and config keys show up without a push too.
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install what the tests use
+        run: |
+          printf '[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+          pacman -Syu --noconfirm --needed diffutils fish hyprland jq lua noctalia python shellcheck stow sudo
+      - name: Run the tests as a normal user
+        run: |
+          useradd --create-home tester
+          runuser -u tester -- tests/run.sh

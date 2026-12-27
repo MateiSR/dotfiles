@@ -1,7 +1,4 @@
 ddcci-driver-linux-clemax-dkms-git
-zen-browser-bin
-gtk-engine-murrine
 vicinae-bin
-wlogout
-waypaper
-wayfreeze-git
+wayfreeze
+zen-browser-bin

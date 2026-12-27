@@ -1,27 +1,25 @@
 #!/usr/bin/env bash
+# Installs the packages and applies the dotfiles. Safe to rerun.
 set -euo pipefail
 umask 022
 
-ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-PACLIST_DIR="$ROOT/Paclists/Hyprland"
-DRY_RUN=false
-GPU=""
-WITH_XORG=false
-WITH_ARCHISO=false
-WITH_OMF=true
-TMP_ROOT=""
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+TPM_REPO=https://github.com/tmux-plugins/tpm
+TPM_DIR=$HOME/.tmux/plugins/tpm
+SPLIT_REPO=https://github.com/zjeffer/split-monitor-workspaces
+SPLIT_DIR=$HOME/.config/hypr/plugins/split-monitor-workspaces
 
 usage() {
-	cat <<'EOF'
+	cat <<'EOT'
 Usage: ./install.sh [options]
 
   --gpu amd|intel|nvidia  Install the matching graphics stack
   --with-xorg             Include the optional Xorg paclist
   --with-archiso          Include the optional ArchISO paclist
-  --without-omf           Do not install or update Oh My Fish
-  --dry-run               Print actions without changing anything
+  --with-greeter          Install and configure greetd with the Noctalia greeter
+  --dry-run               Run the checks and print the actions without changing anything
   -h, --help              Show this help
-EOF
+EOT
 }
 
 die() {
@@ -33,234 +31,185 @@ step() {
 	printf '\n==> %s\n' "$*"
 }
 
-print_command() {
+run() {
 	printf '  '
 	printf '%q ' "$@"
 	printf '\n'
-}
-
-run() {
-	print_command "$@"
 	$DRY_RUN || "$@"
 }
 
-run_in() {
-	local dir=$1
-	shift
-	printf '  cd %q && ' "$dir"
-	printf '%q ' "$@"
-	printf '\n'
-	$DRY_RUN || (cd "$dir" && "$@")
-}
-
-update_checkout() {
-	local repo=$1
-	local dir=$2
-	local branch=$3
-	local origin
-
-	if [[ -e "$dir" ]]; then
-		[[ -d "$dir/.git" ]] || die "not a git checkout: $dir"
-		[[ -z $(git -C "$dir" status --porcelain) ]] || die "checkout has local changes: $dir"
-		origin=$(git -C "$dir" remote get-url origin)
-		[[ ${origin%.git} == "${repo%.git}" ]] || die "unexpected origin in $dir: $origin"
-		run git -C "$dir" remote set-branches --add origin "$branch"
-		run git -C "$dir" fetch --prune origin
-		if git -C "$dir" show-ref --verify --quiet "refs/heads/$branch"; then
-			run git -C "$dir" switch "$branch"
-		else
-			run git -C "$dir" switch --track -c "$branch" "origin/$branch"
-		fi
-		run git -C "$dir" pull --ff-only origin "$branch"
-	else
-		run install -d "$(dirname "$dir")"
-		run git clone --single-branch --branch "$branch" "$repo" "$dir"
-	fi
-}
-
-hyprland_branch() {
-	local version major minor
-	if ! read -r _ version < <(pacman -Q hyprland 2>/dev/null); then
-		$DRY_RUN && printf '%s\n' 'release/<installed-major.minor>.x' && return
-		die "hyprland is not installed"
-	fi
-	version=${version#*:}
-	version=${version%%-*}
-	IFS=. read -r major minor _ <<< "$version"
-	[[ $major =~ ^[0-9]+$ && $minor =~ ^[0-9]+$ ]] || die "cannot parse Hyprland version: $version"
-	printf 'release/%s.%s.x\n' "$major" "$minor"
-}
-
-cleanup() {
-	if [[ -n "$TMP_ROOT" && -d "$TMP_ROOT" ]]; then
-		rm -rf -- "$TMP_ROOT"
-	fi
-}
-
+lists=(Apps Coding Fonts Hyprland MMedia Net Print)
+DRY_RUN=false
+WITH_GREETER=false
 while (($#)); do
 	case $1 in
 		--gpu)
-			(($# >= 2)) || die "--gpu needs amd, intel, or nvidia"
-			GPU=$2
-			shift 2
-			;;
-		--with-xorg)
-			WITH_XORG=true
+			case ${2:-} in
+				amd|intel|nvidia) lists+=(Drivers_common "Drivers_$2") ;;
+				*) die "--gpu needs amd, intel, or nvidia" ;;
+			esac
 			shift
 			;;
-		--with-archiso)
-			WITH_ARCHISO=true
-			shift
-			;;
-		--without-omf)
-			WITH_OMF=false
-			shift
-			;;
-		--dry-run)
-			DRY_RUN=true
-			shift
-			;;
-		-h|--help)
-			usage
-			exit 0
-			;;
+		--with-xorg) lists+=(Xorg) ;;
+		--with-archiso) lists+=(ArchISO) ;;
+		--with-greeter) lists+=(Greeter); WITH_GREETER=true ;;
+		--dry-run) DRY_RUN=true ;;
+		-h|--help) usage; exit 0 ;;
 		*) die "unknown option: $1" ;;
 	esac
+	shift
 done
 
-case $GPU in
-	""|amd|intel|nvidia) ;;
-	*) die "unsupported GPU: $GPU" ;;
-esac
+mapfile -t official_packages < <(cd Paclists/Hyprland && sort -u "${lists[@]/%/_paclist.txt}")
+mapfile -t aur_packages < Paclists/Hyprland/AUR_paclist.txt
+
+problems=()
+
+check_packages() {
+	local output name
+	if ! grep -qx multilib <<<"$(pacman-conf --repo-list)"; then
+		problems+=("enable [multilib] in /etc/pacman.conf: the lists contain lib32 packages")
+	fi
+	if ! output=$(pacman -Sp "${official_packages[@]}" 2>&1 >/dev/null </dev/null); then
+		problems+=("pacman cannot resolve the package lists (if the databases are old, run sudo pacman -Syu first):
+$output")
+	fi
+	if output=$(curl -fsS --globoff "https://aur.archlinux.org/rpc/v5/info?$(printf 'arg[]=%s&' "${aur_packages[@]}")" 2>&1); then
+		for name in "${aur_packages[@]}"; do
+			[[ $output == *"\"Name\":\"$name\""* ]] || problems+=("not in the AUR: $name")
+		done
+	else
+		problems+=("cannot query the AUR: $output")
+	fi
+}
+
+check_checkout() {
+	local repo=$1 dir=$2 origin
+	[[ -e $dir ]] || return 0
+	origin=$(git -C "$dir" remote get-url origin 2>/dev/null || true)
+	if [[ ${origin%.git} != "$repo" ]]; then
+		problems+=("$dir is not a checkout of $repo")
+	elif [[ -n $(git -C "$dir" status --porcelain) ]]; then
+		problems+=("$dir has local changes")
+	fi
+}
+
+update_checkout() {
+	local repo=$1 dir=$2 branch=$3
+	if [[ -e $dir ]]; then
+		run git -C "$dir" remote set-branches origin '*'
+		run git -C "$dir" fetch --prune origin
+		run git -C "$dir" switch "$branch"
+		run git -C "$dir" merge --ff-only "origin/$branch"
+	else
+		run git clone --branch "$branch" "$repo" "$dir"
+	fi
+}
+
+vulkan_fix_enabled() {
+	[[ $(hyprpm list 2>/dev/null) =~ Plugin\ csgo-vulkan-fix[^P]*true ]]
+}
+
+# False on a console, and after an update until the next login.
+session_is_current() {
+	[[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 1
+	[[ $(hyprctl version -j | jq .abiHash) == $(Hyprland --version-json | jq .abiHash) ]]
+}
 
 ((EUID != 0)) || die "run this as your user, not root"
 command -v pacman >/dev/null || die "this installer requires Arch Linux"
-if ! $DRY_RUN; then
-	command -v sudo >/dev/null || die "sudo is required"
-	TMP_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXXXX")
-	trap cleanup EXIT
-else
-	TMP_ROOT="${TMPDIR:-/tmp}/dotfiles-install.dry-run"
-fi
 
-official_lists=(
-	"$PACLIST_DIR/Apps_paclist.txt"
-	"$PACLIST_DIR/Coding_paclist.txt"
-	"$PACLIST_DIR/Fonts_paclist.txt"
-	"$PACLIST_DIR/Hyprland_paclist.txt"
-	"$PACLIST_DIR/MMedia_paclist.txt"
-	"$PACLIST_DIR/Net_paclist.txt"
-	"$PACLIST_DIR/Print_paclist.txt"
-)
-
-if [[ -n "$GPU" ]]; then
-	official_lists+=("$PACLIST_DIR/Drivers_common_paclist.txt" "$PACLIST_DIR/Drivers_${GPU}_paclist.txt")
-fi
-$WITH_XORG && official_lists+=("$PACLIST_DIR/Xorg_paclist.txt")
-$WITH_ARCHISO && official_lists+=("$PACLIST_DIR/ArchISO_paclist.txt")
-
-for list in "${official_lists[@]}" "$PACLIST_DIR/AUR_paclist.txt"; do
-	[[ -f "$list" ]] || die "missing paclist: $list"
+step "Checks"
+for tool in sudo curl; do
+	command -v "$tool" >/dev/null || problems+=("$tool is required")
 done
-
-mapfile -t OFFICIAL_PACKAGES < <(sort -u "${official_lists[@]}")
-OFFICIAL_PACKAGES+=(base-devel git stow)
-mapfile -t AUR_PACKAGES < <(sort -u "$PACLIST_DIR/AUR_paclist.txt")
+check_packages
+check_checkout "$TPM_REPO" "$TPM_DIR"
+check_checkout "$SPLIT_REPO" "$SPLIT_DIR"
+if command -v stow >/dev/null && ! output=$(./bootstrap.sh --dry-run 2>&1); then
+	problems+=("the dotfiles cannot be linked:
+$output")
+fi
+if ((${#problems[@]})); then
+	printf 'Nothing was changed. Fix these first:\n' >&2
+	printf -- '- %s\n' "${problems[@]}" >&2
+	exit 1
+fi
 
 step "Official packages"
-run sudo pacman -Syu --needed "${OFFICIAL_PACKAGES[@]}"
+run sudo pacman -Syu --needed "${official_packages[@]}"
 
-step "paru and AUR packages"
+step "AUR packages"
 if ! command -v paru >/dev/null; then
-	run git clone https://aur.archlinux.org/paru.git "$TMP_ROOT/paru"
-	run_in "$TMP_ROOT/paru" makepkg -si --needed
+	paru_dir=$HOME/.cache/paru/clone/paru
+	update_checkout https://aur.archlinux.org/paru.git "$paru_dir" master
+	run makepkg --dir "$paru_dir" -si --needed
 fi
-run paru -S --needed paru "${AUR_PACKAGES[@]}"
+# Both own /usr/bin/wayfreeze, but neither package declares the conflict.
+if pacman -Q wayfreeze-git >/dev/null 2>&1; then
+	run sudo pacman -R wayfreeze-git
+fi
+run paru -S --needed paru "${aur_packages[@]}"
 
-step "Qogir cursor, Orchis GTK, and Tela icons"
-run install -d "$HOME/.local/share/icons" "$HOME/.local/share/themes"
-qogir_dir="$TMP_ROOT/qogir"
-orchis_dir="$TMP_ROOT/orchis"
-tela_dir="$TMP_ROOT/tela"
-run git clone --depth 1 https://github.com/vinceliuice/Qogir-icon-theme.git "$qogir_dir"
-run git clone --depth 1 https://github.com/vinceliuice/Orchis-theme.git "$orchis_dir"
-run git clone --depth 1 https://github.com/vinceliuice/Tela-icon-theme.git "$tela_dir"
-run rsync -a --delete "$qogir_dir/src/cursors/dist-Dark/" "$HOME/.local/share/icons/Qogir-white-cursors/"
-run_in "$orchis_dir" ./install.sh -d "$HOME/.local/share/themes" -c dark -s compact
-run_in "$tela_dir" ./install.sh -d "$HOME/.local/share/icons"
-
-step "Dotfiles and Matugen"
-run "$ROOT/bootstrap.sh"
+step "Dotfiles"
+run ./bootstrap.sh
 
 step "Hyprland plugin"
-hyprpm_output=$(hyprpm list 2>/dev/null || true)
-if [[ $hyprpm_output != *"Repository hyprland-plugins"* ]]; then
-	run hyprpm add https://github.com/hyprwm/hyprland-plugins
+# hyprpm also exits 1 when an unrelated plugin fails to build or when the
+# running session is older than the installed Hyprland. The verification step
+# looks at the result instead.
+run hyprpm update || true
+# hyprpm list asks for sudo when its state directory is missing.
+if $DRY_RUN || ! vulkan_fix_enabled; then
+	run hyprpm add https://github.com/hyprwm/hyprland-plugins || true
+	run hyprpm enable csgo-vulkan-fix || true
 fi
-run hyprpm update
-run hyprpm enable csgo-vulkan-fix
-HYPRLAND_LIVE=false
-if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && hyprctl version >/dev/null 2>&1; then
-	HYPRLAND_LIVE=true
-	run hyprpm reload -n
-fi
-
-if $WITH_OMF; then
-	step "Oh My Fish"
-	OMF_PATH=${XDG_DATA_HOME:-$HOME/.local/share}/omf
-	if [[ -f "$OMF_PATH/init.fish" ]]; then
-		run fish -c 'omf update'
-	else
-		run curl --fail --location --output "$TMP_ROOT/install" https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install
-		run curl --fail --location --output "$TMP_ROOT/install.sha256" https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install.sha256
-		run_in "$TMP_ROOT" sha256sum -c install.sha256
-		run fish "$TMP_ROOT/install" --noninteractive --yes
-	fi
-fi
-
-step "SDDM Astronaut"
-sddm_source_dir="$HOME/.local/share/dotfiles/sources/sddm-astronaut-theme"
-sddm_theme_dir="/usr/share/sddm/themes/sddm-astronaut-theme"
-sddm_state_dir="/var/lib/matugen-sddm"
-update_checkout https://github.com/Keyitdev/sddm-astronaut-theme.git "$sddm_source_dir" master
-run sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 "$sddm_state_dir"
-run sudo install -d -o root -g root -m 0755 "$sddm_theme_dir"
-run sudo rsync -a --delete --exclude=.git/ --chown=root:root "$sddm_source_dir/" "$sddm_theme_dir/"
-run sudo chmod -R a+rX "$sddm_theme_dir"
-run sudo sed -i 's|^ConfigFile=.*|ConfigFile=Themes/matugen.conf|' "$sddm_theme_dir/metadata.desktop"
-run sudo ln -sfn "$sddm_state_dir/theme.conf" "$sddm_theme_dir/Themes/matugen.conf"
-run sudo ln -sfn "$sddm_state_dir/wallpaper" "$sddm_theme_dir/Backgrounds/matugen-wallpaper"
-run sudo install -Dm0644 "$ROOT/system/sddm/10-dotfiles-theme.conf" /etc/sddm.conf.d/10-dotfiles-theme.conf
-run sudo install -Dm0644 "$ROOT/system/sddm/20-dotfiles-virtual-keyboard.conf" /etc/sddm.conf.d/20-dotfiles-virtual-keyboard.conf
-run "$HOME/.config/dotfiles/scripts/update-sddm-theme.sh"
-
-step "tmux plugins"
-tpm_dir="$HOME/.tmux/plugins/tpm"
-update_checkout https://github.com/tmux-plugins/tpm.git "$tpm_dir" master
-run "$tpm_dir/bin/install_plugins"
-run "$tpm_dir/bin/update_plugins" all
 
 step "split-monitor-workspaces"
-split_branch=$(hyprland_branch)
-split_dir="$HOME/.config/hypr/plugins/split-monitor-workspaces"
-update_checkout https://github.com/zjeffer/split-monitor-workspaces.git "$split_dir" "$split_branch"
-$HYPRLAND_LIVE && run hyprctl reload
+if [[ $(pacman -Q hyprland 2>/dev/null) =~ ([0-9]+\.[0-9]+)\. ]]; then
+	split_branch=release/${BASH_REMATCH[1]}.x
+elif $DRY_RUN; then
+	split_branch=release/INSTALLED_HYPRLAND_VERSION
+else
+	die "cannot read the installed Hyprland version"
+fi
+update_checkout "$SPLIT_REPO" "$SPLIT_DIR" "$split_branch"
+
+step "tmux plugins"
+update_checkout "$TPM_REPO" "$TPM_DIR" master
+run "$TPM_DIR/bin/install_plugins"
+run "$TPM_DIR/bin/update_plugins" all
+
+if $WITH_GREETER; then
+	step "Greeter"
+	run sudo install -C -m644 --backup=numbered system/greetd/config.toml /etc/greetd/config.toml
+	# greetd does not unlock the GNOME keyring at login by default. With -z the file
+	# is one record, so this appends both lines unless they are already there.
+	keyring='auth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n'
+	run sudo sed -i -z "/pam_gnome_keyring/! s/\$/$keyring/" /etc/pam.d/greetd
+	run sudo noctalia-greeter-apply-appearance --setup-system
+fi
 
 if ! $DRY_RUN; then
 	step "Verification"
-	# Vendored install.sh scripts and hyprpm can all exit 0 without installing.
-	[[ -d "$HOME/.local/share/icons/Tela" && -d "$HOME/.local/share/icons/Tela-dark" ]] || die "Tela icons were not installed"
-	[[ -d "$HOME/.local/share/themes/Orchis-Dark-Compact" ]] || die "Orchis-Dark-Compact was not installed"
-	[[ $(hyprpm list) == *"Plugin csgo-vulkan-fix"* ]] || die "csgo-vulkan-fix was not installed"
-	grep -Fxq 'ConfigFile=Themes/matugen.conf' "$sddm_theme_dir/metadata.desktop" || die "SDDM Matugen config is not selected"
-	if $WITH_OMF; then
-		fish -c 'type -q omf' || die "Oh My Fish was not installed"
-	fi
-	DOTFILES_VERIFY_CONFIG=1 Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua"
-	if $HYPRLAND_LIVE; then
-		config_errors=$(hyprctl configerrors)
-		[[ -z "$config_errors" ]] || die "Hyprland config errors: $config_errors"
+	tests/validate-config.sh
+	if session_is_current; then
+		hyprctl reload
+		errors=$(hyprctl configerrors)
+		[[ -z $errors ]] || die "Hyprland config errors: $errors"
 	fi
 fi
 
-printf '\nDone.\n'
+step "Done"
+if ! $DRY_RUN && ! vulkan_fix_enabled; then
+	cat <<-'EOT'
+		csgo-vulkan-fix is not enabled. hyprpm can only add plugins while the installed
+		Hyprland version is running: log in to it and run ./install.sh again.
+	EOT
+fi
+if $WITH_GREETER; then
+	echo "No display manager was changed. To use the greeter from the next boot:"
+	current=$(basename -- "$(readlink /etc/systemd/system/display-manager.service)")
+	[[ -z $current || $current == greetd.service ]] || echo "  sudo systemctl disable $current"
+	echo "  sudo systemctl enable greetd.service"
+fi

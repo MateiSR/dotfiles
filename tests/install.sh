@@ -1,0 +1,113 @@
+# shellcheck shell=bash
+# Runs the real install.sh with fake system commands. Sourced by run.sh.
+
+FAKED=(Hyprland curl git hyprpm makepkg noctalia noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
+
+fake_system() {
+	local name bin
+	new_home
+	bin=$HOME.bin
+	mkdir "$bin"
+	for name in "${FAKED[@]}"; do
+		ln -s "$REPO/tests/fake-command.sh" "$bin/$name"
+	done
+	export PATH=$bin:$PATH LOG=$bin/log
+	: > "$LOG"
+	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d"
+	echo stock > "$HOME/fake-etc/greetd/config.toml"
+	echo "auth include system-local-login" > "$HOME/fake-etc/pam.d/greetd"
+}
+
+packages() {
+	(cd Paclists/Hyprland && sort -u "${@/%/_paclist.txt}" | paste -sd ' ')
+}
+
+DEFAULT_LISTS=(Apps Coding Fonts Hyprland MMedia Net Print)
+
+# installs "OPTIONS" EXTRA_LISTS...
+installs() {
+	local options=$1
+	shift
+	# shellcheck disable=SC2086 # options are separate words
+	./install.sh $options
+	grep -Fx "sudo pacman -Syu --needed $(packages "${DEFAULT_LISTS[@]}" "$@")" "$LOG"
+	grep -Fx "paru -S --needed paru $(packages AUR)" "$LOG"
+	: > "$LOG"
+}
+
+install_uses_the_lists_of_each_option() {
+	fake_system
+	installs ""
+	installs "--gpu amd" Drivers_common Drivers_amd
+	installs "--gpu intel" Drivers_common Drivers_intel
+	installs "--gpu nvidia" Drivers_common Drivers_nvidia
+	installs "--with-xorg" Xorg
+	installs "--with-archiso" ArchISO
+	installs "--with-greeter" Greeter
+	installs "--gpu amd --with-xorg --with-greeter" Drivers_common Drivers_amd Xorg Greeter
+}
+
+install_full_run() {
+	fake_system
+	./install.sh
+	grep "^makepkg " "$LOG"
+	[[ -L $HOME/.config/hypr/hyprland.lua ]]
+	grep -E "^git clone .*--branch release/0.57.x .*/split-monitor-workspaces$" "$LOG"
+	grep "^install_plugins" "$LOG"
+	grep "^noctalia config validate" "$LOG"
+	grep "^Hyprland --verify-config" "$LOG"
+	./install.sh
+}
+
+install_dry_run_changes_nothing() {
+	fake_system
+	snapshot > "$TMP/before"
+	./install.sh --dry-run --gpu nvidia --with-xorg --with-archiso --with-greeter
+	diff "$TMP/before" <(snapshot)
+	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -Q |curl )' "$LOG"
+}
+
+install_reports_all_problems_before_any_change() {
+	local output
+	fake_system
+	put .config/hypr/hyprland.lua mine
+	snapshot > "$TMP/before"
+	if output=$(REPOS="core extra" MISSING=wayfreeze ./install.sh 2>&1); then false; fi
+	grep "enable \[multilib\]" <<<"$output"
+	grep "not in the AUR: wayfreeze" <<<"$output"
+	grep "hyprland.lua" <<<"$output"
+	if output=$(MISSING=noctalia ./install.sh 2>&1); then false; fi
+	grep "target not found: noctalia" <<<"$output"
+	diff "$TMP/before" <(snapshot)
+	absent -v '^(pacman-conf --repo-list|pacman -Sp |curl )' "$LOG"
+}
+
+install_rejects_bad_config() {
+	fake_system
+	if NOCTALIA_SAYS="WARN unknown setting" ./install.sh; then false; fi
+}
+
+install_greeter_twice() {
+	local etc
+	fake_system
+	etc=$HOME/fake-etc
+	./install.sh --with-greeter
+	./install.sh --with-greeter
+	cmp system/greetd/config.toml "$etc/greetd/config.toml"
+	[[ $(cat "$etc"/greetd/config.toml.*) == stock ]]
+	[[ $(grep -c pam_gnome_keyring "$etc/pam.d/greetd") == 2 ]]
+	[[ $(head -n 1 "$etc/pam.d/greetd") == "auth include system-local-login" ]]
+	grep "^sudo noctalia-greeter-apply-appearance --setup-system" "$LOG"
+	absent systemctl "$LOG"
+}
+
+if ((EUID == 0)); then
+	skip "install.sh" "it does not run as root"
+else
+	check "install uses the lists of each option" "stow diff" install_uses_the_lists_of_each_option
+	check "install runs to the end, twice" "stow diff" install_full_run
+	check "install --dry-run changes nothing" "stow diff" install_dry_run_changes_nothing
+	check "install reports all problems before any change" "stow diff" install_reports_all_problems_before_any_change
+	check "install fails on a Noctalia config warning" "stow diff" install_rejects_bad_config
+	check "install --with-greeter is repeatable and enables nothing" "stow diff" install_greeter_twice
+fi
