@@ -9,6 +9,7 @@ local commands = {
 		.. " while ! noctalia && hyprctl version > /dev/null; do sleep 1; done",
 	"vicinae server",
 	"systemctl --user start gnome-keyring-daemon.service",
+	"1password --silent",
 
 	"gsettings set org.gnome.desktop.interface font-name 'Inter 11'",
 	"gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'",

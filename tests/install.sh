@@ -63,6 +63,7 @@ install_full_run() {
 	grep -E "^git clone .*--branch release/0.57.x .*/split-monitor-workspaces$" "$LOG"
 	grep -E "^git clone .*/modern-minimal-ui-sounds$" "$LOG"
 	[[ $(readlink "$HOME/.local/share/sounds/modern-minimal-ui-sounds/stereo/screen-capture.oga") == camera-shutter.ogg ]]
+	cmp system/1password/custom_allowed_browsers "$HOME/fake-etc/1password/custom_allowed_browsers"
 	grep "^noctalia config validate" "$LOG"
 	grep "^Hyprland --verify-config" "$LOG"
 	./install.sh

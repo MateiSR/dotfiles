@@ -65,6 +65,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `.config/hypr` | Hyprland, hypridle and the screen sharing portal |
 | `.config/dotfiles` | Scripts, wallpapers and the examples of the machine-local files |
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
+| `system/1password` | The extra browsers that 1Password may unlock, which `install.sh` copies to `/etc/1password` |
 | `system/greetd` | The greetd and greeter configs that `--with-greeter` installs |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
 | `extras/zen` | Manual setup of the Zen theme |
@@ -126,6 +127,7 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 | Key | Action |
 |---|---|
 | `Super` `Q` / `E` / `Z` / `R` | Terminal / files / browser / launcher |
+| `Super` `Shift` `Space` | Search 1Password |
 | `Super` `C`, `V`, `` ` `` | Close, float, fullscreen |
 | `Super` `H` `J` `K` `L` | Move the focus; with `Shift`, resize |
 | `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. 6 to 10 exist only while in use |
@@ -150,6 +152,24 @@ them use the terminal colors.
   The way back is `Alt` `H` `J` `K` `L`, as zellij cannot bind keys per program.
 - zellij saves its sessions. `zellij ls` also lists the ended ones, and
   `zellij attach NAME` restores one.
+
+## 1Password
+
+It starts in the background with the session, and Noctalia shows its system unlock
+prompts. The rest is set in the app, once per machine:
+
+1. Settings → Security: enable **Unlock using system authentication**. 1Password still
+   asks for the account password after a restart.
+2. Settings → Developer: enable **Use the SSH Agent** and **Integrate with 1Password CLI**.
+3. Import the SSH keys, then let ssh use the agent in `~/.ssh/config`:
+
+   ```
+   Host *
+     IdentityAgent ~/.1password/agent.sock
+   ```
+4. Restart the browsers, so that their extensions connect to the app.
+
+If SSH approval prompts do not appear, disable **Use rich approval prompt** in the app.
 
 ## Greeter
 

@@ -24,6 +24,7 @@ bind(mod .. " + Z", "Browser", "zen-browser")
 bind(mod .. " + R", "Launcher", "vicinae toggle")
 bind(mod .. " + semicolon", "Emoji picker", "vicinae vicinae://launch/core/search-emojis")
 bind(mod .. " + SHIFT + V", "Clipboard history", "vicinae vicinae://launch/clipboard/history")
+bind(mod .. " + SHIFT + Space", "Search 1Password", "1password --quick-access")
 bind(mod .. " + SHIFT + C", "Pick a color", "hyprpicker -a")
 bind("XF86Calculator", "Calculator", "qalculate-gtk")
 
