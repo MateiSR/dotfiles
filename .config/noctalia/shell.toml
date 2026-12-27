@@ -41,6 +41,12 @@ glyph = "snowflake"
 command = "systemctl hibernate"
 shortcut = "h"
 
+[shell.screenshot]
+directory = "~/Pictures/Screenshots"
+
+[shell.window_switcher]
+mru = true
+
 [lockscreen]
 dnd = true
 wallpaper = "color:#000000"
@@ -53,7 +59,7 @@ fill_color = "surface"
 transition = ["fade"]
 
 [wallpaper.default]
-path = "~/.config/dotfiles/wallpapers/red-sun-temple.jpeg"
+path = "~/.config/dotfiles/wallpapers/red-sun-ridge.png"
 
 [brightness]
 enable_ddcutil = true

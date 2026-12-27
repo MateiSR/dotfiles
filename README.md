@@ -64,6 +64,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
 | `system/greetd` | Installed to `/etc/greetd` by `--with-greeter` |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
+| `extras/wallpapers` | The script that draws the black wallpapers |
 | `tests` | Checks of the configs, the package lists and both scripts |
 
 ## Machine configuration
@@ -107,38 +108,20 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 
 ## Keys
 
-`Super` + key:
+`Super` `/` searches all keybinds and what they do. They are defined in
+`.config/hypr/keybindings.lua`. The ones to start with:
 
 | Key | Action |
 |---|---|
-| `Q` / `E` / `Z` | kitty / Nautilus / Zen |
-| `R` / `;` | Vicinae launcher / emoji search |
-| `X` / `W` | Pin the bar, or let it hide behind windows / choose a wallpaper |
-| `C` | Close the window (also `Alt` `F4`) |
-| `` ` `` | Fullscreen |
-| `V` | Float at 70% of the screen, centered / tile again |
-| `P` | Pseudotile |
-| `Space` | Switch between the master and dwindle layouts |
-| `O` | Toggle the split direction (dwindle) |
-| `H` / `L` | Focus left / right |
-| `J` / `K` | Focus next / previous window |
-| `Shift` `H` `J` `K` `L` | Resize |
-| `Ctrl` `H` / `L` | Move the window to the monitor on the left / right |
-| `Shift` `Alt` `[` / `]` | Move the workspace to the monitor on the left / right |
-| `1` to `5`, wheel | Go to a workspace of the current monitor |
-| `Shift` `1` to `5` | Move the window to that workspace |
-| `A` / `Shift` `A` | Toggle the special workspace / move the window there |
-| Left / right mouse drag | Move / resize the window |
-| `Shift` `C` | Color picker |
-| `F12` | Pass all keys to the app, `Super` `Escape` ends it |
-| `M` | Exit Hyprland |
-
-| Key | Action |
-|---|---|
-| `Print` / `Shift` `Print` | Screenshot of a region / and upload it to Zipline |
-| `Alt` `Tab` | Switch between the primary and secondary monitor |
-| `Ctrl` `Alt` `Delete` | Session menu: `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
-| Media, volume, brightness, lock and calculator keys | As labelled |
+| `Super` `Q` / `E` / `Z` / `R` | Terminal / files / browser / launcher |
+| `Super` `C`, `V`, `` ` `` | Close, float, fullscreen |
+| `Super` `H` `J` `K` `L` | Move the focus; with `Shift`, resize |
+| `Super` `1` to `5` | Workspaces of the current monitor; with `Shift`, move the window there |
+| `Super` `Space` | Switch between the master and dwindle layouts |
+| `Super` `X` | Pin the bar, or let it hide behind windows |
+| `Alt` `Tab` | Switch between the two monitors |
+| `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text, `Super` `Shift` records the screen |
+| `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
 
 ## Greeter
 

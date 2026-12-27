@@ -2,6 +2,7 @@
 start = ["workspaces", "cpu", "ram", "vram"]
 center = ["active_window"]
 end = [
+  "privacy",
   "tray",
   "network",
   "bluetooth",
@@ -51,6 +52,9 @@ color = "on_surface_variant"
 
 [widget.active_window]
 max_length = 480
+
+[widget.privacy]
+hide_inactive = true
 
 [widget.network]
 show_label = false

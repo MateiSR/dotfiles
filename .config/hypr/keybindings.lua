@@ -2,56 +2,73 @@ local machine = require("machine")
 local split = require("plugins").split
 
 local mod = "SUPER"
-local screenshot = "~/.config/dotfiles/scripts/gs_zipline.sh"
+local scripts = "~/.config/dotfiles/scripts/"
+
+-- The descriptions are what Super+/ lists. An action is a dispatcher, a function or a shell command.
+local function bind(keys, description, action, options)
+	local described = { description = description }
+	for name, value in pairs(options or {}) do
+		described[name] = value
+	end
+	hl.bind(keys, type(action) == "string" and hl.dsp.exec_cmd(action) or action, described)
+end
 
 local function is_master()
 	return hl.get_config("general.layout") == "master"
 end
 
-hl.bind(mod .. " + Q", hl.dsp.exec_cmd("kitty"))
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("nautilus"))
-hl.bind(mod .. " + Z", hl.dsp.exec_cmd("zen-browser"))
-hl.bind(mod .. " + R", hl.dsp.exec_cmd("vicinae toggle"))
-hl.bind(mod .. " + SEMICOLON", hl.dsp.exec_cmd("vicinae vicinae://launch/core/search-emojis"))
-hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"))
-hl.bind("XF86Calculator", hl.dsp.exec_cmd("qalculate-gtk"))
-hl.bind("Print", hl.dsp.exec_cmd(screenshot))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot .. " --upload"))
+bind(mod .. " + slash", "Search these keybinds", scripts .. "keybinds.sh")
+bind(mod .. " + Q", "Terminal", "kitty")
+bind(mod .. " + E", "Files", "nautilus")
+bind(mod .. " + Z", "Browser", "zen-browser")
+bind(mod .. " + R", "Launcher", "vicinae toggle")
+bind(mod .. " + semicolon", "Emoji picker", "vicinae vicinae://launch/core/search-emojis")
+bind(mod .. " + SHIFT + V", "Clipboard history", "vicinae vicinae://launch/clipboard/history")
+bind(mod .. " + SHIFT + C", "Pick a color", "hyprpicker -a")
+bind("XF86Calculator", "Calculator", "qalculate-gtk")
 
--- Pin the bar above the windows, or let it hide again. Saved settings, because the temporary
--- bar-reserve-toggle ends up inverted once Noctalia recreates the bar.
-hl.bind(
+bind("Print", "Screenshot a region", scripts .. "gs_zipline.sh")
+bind("SHIFT + Print", "Screenshot a region and upload it", scripts .. "gs_zipline.sh --upload")
+bind(mod .. " + Print", "Screenshot a region and draw on it", "noctalia msg screenshot-region --annotate")
+bind(mod .. " + CTRL + Print", "Copy the text in a region", scripts .. "ocr.sh")
+bind(mod .. " + SHIFT + Print", "Start or stop recording the screen", scripts .. "record.sh")
+
+-- Saved settings, because the temporary bar-reserve-toggle ends up inverted once Noctalia
+-- recreates the bar.
+bind(
 	mod .. " + X",
-	hl.dsp.exec_cmd([[
+	"Pin the bar or let it hide",
+	[[
 		pinned=$(noctalia msg config-get bar.default.reserve_space)
 		if [ "$pinned" = true ]; then pin=false hide=true; else pin=true hide=false; fi
 		noctalia msg config-set bar.default "{ reserve_space = $pin, smart_auto_hide = $hide }"
-	]])
+	]]
 )
-hl.bind(mod .. " + W", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
-hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
-hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd("noctalia msg session lock"))
-hl.bind(mod .. " + M", hl.dsp.exit())
+bind(mod .. " + W", "Change wallpaper", "noctalia msg panel-toggle wallpaper")
+bind(mod .. " + I", "Keep the screen awake", "noctalia msg caffeine-toggle")
+bind("CTRL + ALT + Delete", "Lock, log out, power off", "noctalia msg panel-toggle session")
+bind("XF86ScreenSaver", "Lock", "noctalia msg session lock")
+bind(mod .. " + M", "Quit Hyprland", hl.dsp.exit())
 
 local when_locked = { locked = true }
 local held_when_locked = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("noctalia msg volume-up"), held_when_locked)
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("noctalia msg volume-down"), held_when_locked)
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("noctalia msg volume-mute"), when_locked)
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("noctalia msg mic-mute"), when_locked)
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up"), held_when_locked)
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"), held_when_locked)
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), when_locked)
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), when_locked)
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), when_locked)
+bind("XF86AudioRaiseVolume", "Volume up", "noctalia msg volume-up", held_when_locked)
+bind("XF86AudioLowerVolume", "Volume down", "noctalia msg volume-down", held_when_locked)
+bind("XF86AudioMute", "Mute", "noctalia msg volume-mute", when_locked)
+bind("XF86AudioMicMute", "Mute the microphone", "noctalia msg mic-mute", when_locked)
+bind("XF86MonBrightnessUp", "Brightness up", "noctalia msg brightness-up", held_when_locked)
+bind("XF86MonBrightnessDown", "Brightness down", "noctalia msg brightness-down", held_when_locked)
+bind("XF86AudioPlay", "Play or pause", "playerctl play-pause", when_locked)
+bind("XF86AudioNext", "Next track", "playerctl next", when_locked)
+bind("XF86AudioPrev", "Previous track", "playerctl previous", when_locked)
 
-hl.bind(mod .. " + C", hl.dsp.window.close())
-hl.bind("ALT + F4", hl.dsp.window.close())
-hl.bind(mod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mod .. " + GRAVE", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+bind(mod .. " + Tab", "Switch window", "noctalia msg window-switcher hold")
+bind(mod .. " + C", "Close window", hl.dsp.window.close())
+bind("ALT + F4", "Close window", hl.dsp.window.close())
+bind(mod .. " + P", "Pseudotile", hl.dsp.window.pseudo())
+bind(mod .. " + grave", "Fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
--- Float at 70% of the screen, centered; press again to tile.
-hl.bind(mod .. " + V", function()
+bind(mod .. " + V", "Float at 70% or tile", function()
 	local window = hl.get_active_window()
 	if not window then
 		return
@@ -72,23 +89,23 @@ hl.bind(mod .. " + V", function()
 	hl.dispatch(hl.dsp.window.center())
 end)
 
-hl.bind(mod .. " + H", hl.dsp.focus({ direction = "l" }))
-hl.bind(mod .. " + L", hl.dsp.focus({ direction = "r" }))
-hl.bind(mod .. " + J", function()
+bind(mod .. " + H", "Focus left", hl.dsp.focus({ direction = "l" }))
+bind(mod .. " + L", "Focus right", hl.dsp.focus({ direction = "r" }))
+bind(mod .. " + J", "Focus next window", function()
 	hl.dispatch(is_master() and hl.dsp.layout("cyclenext") or hl.dsp.window.cycle_next())
 end)
-hl.bind(mod .. " + K", function()
+bind(mod .. " + K", "Focus previous window", function()
 	hl.dispatch(is_master() and hl.dsp.layout("cycleprev") or hl.dsp.window.cycle_next({ next = false }))
 end)
 
-hl.bind(mod .. " + SHIFT + H", hl.dsp.window.resize({ x = -100, y = 0, relative = true }))
-hl.bind(mod .. " + SHIFT + J", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
-hl.bind(mod .. " + SHIFT + K", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
-hl.bind(mod .. " + SHIFT + L", hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
-hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+bind(mod .. " + SHIFT + H", "Narrower", hl.dsp.window.resize({ x = -100, y = 0, relative = true }))
+bind(mod .. " + SHIFT + J", "Taller", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
+bind(mod .. " + SHIFT + K", "Shorter", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
+bind(mod .. " + SHIFT + L", "Wider", hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
+bind(mod .. " + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
+bind(mod .. " + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind(mod .. " + Space", function()
+bind(mod .. " + Space", "Switch between master and dwindle", function()
 	local layout, label = "master", "Master"
 	if is_master() then
 		layout, label = "dwindle", "Dwindle"
@@ -96,7 +113,7 @@ hl.bind(mod .. " + Space", function()
 	hl.config({ general = { layout = layout } })
 	hl.exec_cmd("noctalia msg osd-show layout-grid " .. label .. " Layout")
 end)
-hl.bind(mod .. " + O", function()
+bind(mod .. " + O", "Rotate the split (dwindle)", function()
 	if not is_master() then
 		hl.dispatch(hl.dsp.layout("togglesplit"))
 	end
@@ -104,17 +121,30 @@ end)
 
 for i = 1, 5 do
 	local workspace = tostring(i)
-	hl.bind(mod .. " + " .. workspace, split and split.workspace(workspace) or hl.dsp.focus({ workspace = workspace }))
-	hl.bind(
+	bind(
+		mod .. " + " .. workspace,
+		"Workspace " .. workspace,
+		split and split.workspace(workspace) or hl.dsp.focus({ workspace = workspace })
+	)
+	bind(
 		mod .. " + SHIFT + " .. workspace,
+		"Move window to workspace " .. workspace,
 		split and split.move_to_workspace_silent(workspace) or hl.dsp.window.move({ workspace = workspace })
 	)
 end
-hl.bind(mod .. " + mouse_down", split and split.cycle_workspaces("next") or hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mod .. " + mouse_up", split and split.cycle_workspaces("prev") or hl.dsp.focus({ workspace = "e-1" }))
+bind(
+	mod .. " + mouse_down",
+	"Next workspace",
+	split and split.cycle_workspaces("next") or hl.dsp.focus({ workspace = "e+1" })
+)
+bind(
+	mod .. " + mouse_up",
+	"Previous workspace",
+	split and split.cycle_workspaces("prev") or hl.dsp.focus({ workspace = "e-1" })
+)
 
-hl.bind(mod .. " + A", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mod .. " + SHIFT + A", hl.dsp.window.move({ workspace = "special:magic" }))
+bind(mod .. " + A", "Scratchpad", hl.dsp.workspace.toggle_special("magic"))
+bind(mod .. " + SHIFT + A", "Move window to the scratchpad", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Moving to a monitor that does not exist pops up an error.
 local function move_to_monitor(direction)
@@ -124,19 +154,27 @@ local function move_to_monitor(direction)
 		end
 	end
 end
-hl.bind(mod .. " + CTRL + H", move_to_monitor("l"))
-hl.bind(mod .. " + CTRL + L", move_to_monitor("r"))
-hl.bind(mod .. " + SHIFT + ALT + bracketleft", hl.dsp.workspace.move({ monitor = "l" }))
-hl.bind(mod .. " + SHIFT + ALT + bracketright", hl.dsp.workspace.move({ monitor = "r" }))
+bind(mod .. " + CTRL + H", "Move window to the left monitor", move_to_monitor("l"))
+bind(mod .. " + CTRL + L", "Move window to the right monitor", move_to_monitor("r"))
+bind(
+	mod .. " + SHIFT + ALT + bracketleft",
+	"Move workspace to the left monitor",
+	hl.dsp.workspace.move({ monitor = "l" })
+)
+bind(
+	mod .. " + SHIFT + ALT + bracketright",
+	"Move workspace to the right monitor",
+	hl.dsp.workspace.move({ monitor = "r" })
+)
 
 if machine.primary and machine.secondary then
-	hl.bind("ALT + TAB", function()
+	bind("ALT + Tab", "Focus the other monitor", function()
 		local on_primary = hl.get_active_monitor().name == machine.primary
 		hl.dispatch(hl.dsp.focus({ monitor = on_primary and machine.secondary or machine.primary }))
 	end)
 end
 
-hl.bind(mod .. " + F12", hl.dsp.submap("passthru"))
+bind(mod .. " + F12", "Send all keys to the window", hl.dsp.submap("passthru"))
 hl.define_submap("passthru", function()
-	hl.bind(mod .. " + Escape", hl.dsp.submap("reset"))
+	bind(mod .. " + Escape", "Stop sending all keys to the window", hl.dsp.submap("reset"))
 end)

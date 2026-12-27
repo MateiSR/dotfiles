@@ -8,6 +8,8 @@ firefox
 fish
 flatpak
 fzf
+git-delta
+gpu-screen-recorder
 haveged
 jq
 kitty
@@ -29,6 +31,7 @@ starship
 stow
 tesseract
 tesseract-data-eng
+tesseract-data-ron
 upower
 xh
 yt-dlp
