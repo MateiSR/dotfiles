@@ -9,9 +9,9 @@ vim.opt.relativenumber = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.cursorline = true
-vim.opt.backspace = "indent,eol,start"
 vim.opt.clipboard:append("unnamedplus")
 vim.opt.swapfile = false
 vim.opt.undofile = true
 vim.opt.updatetime = 250
+vim.opt.timeoutlen = 300
 vim.opt.termguicolors = true

@@ -16,16 +16,8 @@ require("noice").setup({
 		long_message_to_split = true,
 		lsp_doc_border = true,
 	},
-	-- Use mini view instead of nvim-notify
-	views = {
-		mini = {
-			timeout = 2000,
-		},
-	},
 	routes = {
-		-- Skip "written" messages
-		{ filter = { event = "msg_show", kind = "", find = "written" }, opts = { skip = true } },
-		-- Skip search count messages
+		{ filter = { event = "msg_show", kind = "bufwrite" }, opts = { skip = true } },
 		{ filter = { event = "msg_show", kind = "search_count" }, opts = { skip = true } },
 	},
 })

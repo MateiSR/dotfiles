@@ -1,6 +1,6 @@
 vim.pack.add({
-  'https://codeberg.org/andyg/leap.nvim',
-  'https://github.com/tpope/vim-repeat',
+	"https://codeberg.org/andyg/leap.nvim",
+	"https://github.com/tpope/vim-repeat",
 })
 
 vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap-forward)")

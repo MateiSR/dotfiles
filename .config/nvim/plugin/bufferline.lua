@@ -1,13 +1,12 @@
 vim.pack.add({
 	"https://github.com/nvim-tree/nvim-web-devicons",
 	"https://github.com/akinsho/bufferline.nvim",
-	"https://github.com/echasnovski/mini.nvim",
+	"https://github.com/nvim-mini/mini.nvim",
 })
 
 require("mini.bufremove").setup()
 
 require("bufferline").setup({
-	highlights = require("catppuccin.special.bufferline").get_theme(),
 	options = {
 		numbers = "ordinal",
 		diagnostics = "nvim_lsp",
@@ -34,13 +33,7 @@ vim.keymap.set("n", "<A-c>", function()
 end, opts)
 vim.keymap.set("n", "<S-Tab>", "<Cmd>BufferLineCyclePrev<CR>", opts)
 vim.keymap.set("n", "<Tab>", "<Cmd>BufferLineCycleNext<CR>", opts)
-vim.keymap.set("n", "<A-1>", "<Cmd>BufferLineGoToBuffer 1<CR>", opts)
-vim.keymap.set("n", "<A-2>", "<Cmd>BufferLineGoToBuffer 2<CR>", opts)
-vim.keymap.set("n", "<A-3>", "<Cmd>BufferLineGoToBuffer 3<CR>", opts)
-vim.keymap.set("n", "<A-4>", "<Cmd>BufferLineGoToBuffer 4<CR>", opts)
-vim.keymap.set("n", "<A-5>", "<Cmd>BufferLineGoToBuffer 5<CR>", opts)
-vim.keymap.set("n", "<A-6>", "<Cmd>BufferLineGoToBuffer 6<CR>", opts)
-vim.keymap.set("n", "<A-7>", "<Cmd>BufferLineGoToBuffer 7<CR>", opts)
-vim.keymap.set("n", "<A-8>", "<Cmd>BufferLineGoToBuffer 8<CR>", opts)
-vim.keymap.set("n", "<A-9>", "<Cmd>BufferLineGoToBuffer 9<CR>", opts)
+for i = 1, 9 do
+	vim.keymap.set("n", "<A-" .. i .. ">", "<Cmd>BufferLineGoToBuffer " .. i .. "<CR>", opts)
+end
 vim.keymap.set("n", "<A-0>", "<Cmd>BufferLineGoToBuffer -1<CR>", opts)

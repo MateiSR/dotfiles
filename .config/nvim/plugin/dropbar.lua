@@ -5,10 +5,7 @@ vim.pack.add({
 require("dropbar").setup({
 	bar = {
 		enable = function(buf, win)
-			if vim.bo[buf].filetype == "neo-tree" then
-				return false
-			end
-			return vim.fn.win_gettype(win) == "" and vim.bo[buf].buftype == "" and vim.bo[buf].filetype ~= "help"
+			return vim.fn.win_gettype(win) == "" and vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= ""
 		end,
 	},
 })

@@ -1,10 +1,16 @@
 vim.keymap.set("n", "<C-s>", ":up<CR>", { noremap = true, silent = true })
 vim.keymap.set("n", "<leader>sh", ":split<CR>")
 vim.keymap.set("n", "<leader>sv", ":vsplit<CR>")
-vim.keymap.set("n", "<C-h>", "<C-w>h")
-vim.keymap.set("n", "<C-j>", "<C-w>j")
-vim.keymap.set("n", "<C-k>", "<C-w>k")
-vim.keymap.set("n", "<C-l>", "<C-w>l")
+-- Past the last split, focus moves on to the neighbouring zellij pane.
+for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+	vim.keymap.set("n", "<C-" .. key .. ">", function()
+		local win = vim.api.nvim_get_current_win()
+		vim.cmd.wincmd({ key, count = vim.v.count1 })
+		if vim.env.ZELLIJ and vim.api.nvim_get_current_win() == win then
+			vim.system({ "zellij", "action", "move-focus", direction })
+		end
+	end)
+end
 vim.keymap.set("n", "<leader>sq", "<C-w>q")
 vim.keymap.set("n", "<leader>tt", ":terminal<CR>")
 vim.keymap.set("t", "<leader>tq", "<C-\\><C-n>:q<CR>")
@@ -29,7 +35,7 @@ vim.keymap.set({ "n", "v", "i" }, "<Right>", "<Nop>")
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "man",
 	callback = function()
-		vim.keymap.set("n", "F", "<cmd>lua require('man').show_toc()<CR>", { buffer = true, silent = true })
+		vim.keymap.set("n", "F", "<cmd>lua require('man').show_toc()<CR>", { buf = 0, silent = true })
 	end,
 })
 

@@ -4,9 +4,4 @@ vim.pack.add({
 
 require("ibl").setup({
 	indent = { char = "│" },
-	scope = { enabled = true },
-	exclude = {
-		buftypes = { "terminal", "nofile" },
-		filetypes = { "help", "dashboard", "neo-tree", "Trouble", "lazy", "man" },
-	},
 })

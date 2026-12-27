@@ -3,7 +3,6 @@ vim.diagnostic.config({
 		prefix = "●",
 		source = true,
 	},
-	update_in_insert = false,
 	severity_sort = true,
 	signs = {
 		text = {

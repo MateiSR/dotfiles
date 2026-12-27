@@ -24,5 +24,5 @@ require("conform").setup({
 })
 
 vim.keymap.set("n", "<leader>f", function()
-	require("conform").format({ lsp_fallback = true })
+	require("conform").format({ lsp_format = "fallback" })
 end)
