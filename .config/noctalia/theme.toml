@@ -1,0 +1,44 @@
+[theme]
+source = "custom"
+custom_palette = "oled"
+pure_black_dark = true
+terminal_colors = "standard"
+
+[theme.templates]
+enable_community_templates = false
+builtin_ids = ["btop", "gtk3", "gtk4", "qt"]
+
+# The palette format has no orange; templates read colors.orange_source.
+[theme.templates.custom_colors.orange]
+color = "#DB9565"
+blend = false
+
+[theme.templates.user.kitty]
+input_path = "templates/kitty.conf"
+output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
+post_hook = "pkill -USR1 -x kitty || true"
+
+[theme.templates.user.nvim]
+input_path = "templates/nvim.lua"
+output_path = "$XDG_CONFIG_HOME/nvim/noctalia.lua"
+post_hook = "pkill -USR1 -x nvim || true"
+
+[theme.templates.user.zathura]
+input_path = "templates/zathurarc"
+output_path = "$XDG_CONFIG_HOME/zathura/noctaliarc"
+
+[theme.templates.user.vicinae]
+input_path = "templates/vicinae.toml"
+output_path = "$XDG_DATA_HOME/vicinae/themes/noctalia.toml"
+
+[theme.templates.user.zed]
+input_path = "templates/zed.json"
+output_path = "$XDG_CONFIG_HOME/zed/themes/noctalia.json"
+
+[theme.templates.user.vivaldi]
+input_path = "templates/vivaldi.css"
+output_path = "$XDG_CONFIG_HOME/vivaldi/mods/noctalia.css"
+
+[theme.templates.user.vencord]
+input_path = "templates/vencord.css"
+output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"

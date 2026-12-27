@@ -1,0 +1,75 @@
+[shell]
+font_family = "Inter"
+offline_mode = true
+setup_wizard_enabled = false
+polkit_agent = true
+corner_radius_scale = 0.75
+# Vicinae keeps the clipboard history.
+clipboard_enabled = false
+
+[shell.panel]
+session_placement = "floating"
+session_position = "center"
+
+[shell.session]
+show_shortcuts = false
+
+[[shell.session.actions]]
+action = "lock"
+shortcut = "l"
+
+[[shell.session.actions]]
+action = "logout"
+shortcut = "e"
+
+[[shell.session.actions]]
+action = "shutdown"
+shortcut = "s"
+
+[[shell.session.actions]]
+action = "suspend"
+shortcut = "u"
+
+[[shell.session.actions]]
+action = "reboot"
+shortcut = "r"
+
+[[shell.session.actions]]
+action = "command"
+label = "Hibernate"
+glyph = "snowflake"
+command = "systemctl hibernate"
+shortcut = "h"
+
+[lockscreen]
+dnd = true
+wallpaper = "color:#000000"
+transition = ["fade"]
+transition_duration = 300
+
+[wallpaper]
+directory = "~/.config/dotfiles/wallpapers"
+fill_color = "surface"
+transition = ["fade"]
+
+[wallpaper.default]
+path = "~/.config/dotfiles/wallpapers/red-sun-temple.jpeg"
+
+[brightness]
+enable_ddcutil = true
+minimum_brightness = 0.05
+
+[notification]
+# Clears the bar, which reserves no space.
+offset_y = 38
+show_progress_bar = false
+
+[osd]
+position = "bottom_center"
+
+[weather]
+enabled = false
+
+[plugins]
+# offline_mode does not cover these: the default sources are git repos cloned at startup.
+source = []

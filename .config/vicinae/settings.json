@@ -2,10 +2,10 @@
 	"$schema": "https://vicinae.com/schemas/config.json",
 	"theme": {
 		"dark": {
-			"name": "matugen"
+			"name": "noctalia"
 		}
 	},
 	"launcher_window": {
-		"opacity": 0.95
+		"opacity": 1
 	}
 }

@@ -1,0 +1,74 @@
+[bar.default]
+start = ["workspaces", "cpu", "ram", "vram"]
+center = ["active_window"]
+end = [
+  "tray",
+  "network",
+  "bluetooth",
+  "brightness",
+  "battery",
+  "battery_2",
+  "volume",
+  "notifications",
+  "clock",
+  "session",
+]
+thickness = 30
+margin_ends = 0
+radius = 0
+shadow = false
+smart_auto_hide = true
+# Reserving space would leave a permanent gap, or resize windows on every reveal.
+reserve_space = false
+widget_spacing = 10
+
+[widget.workspaces]
+show_labels = false
+pill_scale = 0.5
+focused_color = "on_surface"
+occupied_color = "on_surface_variant"
+empty_color = "outline_variant"
+
+[widget.cpu]
+visualization = "none"
+show_glyph = false
+custom_label = "CPU"
+color = "on_surface_variant"
+
+[widget.ram]
+visualization = "none"
+show_glyph = false
+custom_label = "RAM"
+color = "on_surface_variant"
+
+[widget.vram]
+type = "sysmon"
+stat = "gpu_vram"
+visualization = "none"
+show_glyph = false
+custom_label = "VRAM"
+color = "on_surface_variant"
+
+[widget.active_window]
+max_length = 480
+
+[widget.network]
+show_label = false
+
+[widget.network.actions]
+left = "exec nm-connection-editor"
+right = "none"
+
+# "auto" would show a mouse or gamepad battery on a desktop; a missing BATn hides itself.
+[widget.battery]
+device = "BAT0"
+
+[widget.battery_2]
+type = "battery"
+device = "BAT1"
+
+[widget.volume.actions]
+right = "exec pavucontrol"
+
+[widget.clock]
+format = "{:%a %d %b  %H:%M}"
