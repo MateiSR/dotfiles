@@ -158,7 +158,8 @@ you are ready to reboot.
 
 The login screen follows the wallpaper and colors by itself whenever they change.
 For that, `--with-greeter` allows your user to run this one sync without a password.
-Run `noctalia msg greeter-sync` once after installing, as nothing has changed yet.
+The first sync comes with the next change. `noctalia msg greeter-sync` syncs at once,
+but only if Noctalia started after the greeter was installed.
 The greeter starts Hyprland by default. Its settings are in
 `system/greetd/greeter.toml`; the first version found is kept as
 `/var/lib/noctalia-greeter/greeter.toml.orig`.
