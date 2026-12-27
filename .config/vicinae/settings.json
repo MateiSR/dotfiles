@@ -7,5 +7,8 @@
 	},
 	"launcher_window": {
 		"opacity": 1
+	},
+	"telemetry": {
+		"system_info": false
 	}
 }
