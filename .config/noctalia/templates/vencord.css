@@ -41,11 +41,11 @@ body {
 	--button-border: {{colors.outline_variant.default.hex}};
 
 <* for step in 1..6 *>
+	--accent-{{step}}: {{colors.primary.default.hex}};
 	--red-{{step}}: {{colors.terminal_normal_red.default.hex}};
 	--green-{{step}}: {{colors.terminal_normal_green.default.hex}};
 	--blue-{{step}}: {{colors.terminal_normal_blue.default.hex}};
 	--yellow-{{step}}: {{colors.terminal_normal_yellow.default.hex}};
 	--purple-{{step}}: {{colors.terminal_normal_magenta.default.hex}};
 <* endfor *>
-	--accent-4: {{colors.terminal_bright_blue.default.hex}};
 }
