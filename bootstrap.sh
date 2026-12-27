@@ -81,7 +81,7 @@ copy_example() {
 	[[ -e $HOME/.config/$2 ]] || cp -v -- "$ROOT/.config/dotfiles/$1" "$HOME/.config/$2"
 }
 copy_example machine.lua.example dotfiles/machine.lua
-copy_example noctalia.toml.example noctalia/machine.toml
+copy_example noctalia.toml.example noctalia/zz-machine.toml
 copy_example git.conf.example dotfiles/git.conf
 copy_example scripts/gs_zipline_conf_example.sh dotfiles/scripts/gs_zipline_conf.sh
 
@@ -99,7 +99,7 @@ cat <<-'NEXT'
 
 	Done. Machine settings, not tracked by git:
 	  ~/.config/dotfiles/machine.lua                  monitors, gpu, plugins, autostart
-	  ~/.config/noctalia/machine.toml                 lock screen clock, other Noctalia settings
+	  ~/.config/noctalia/zz-machine.toml              pure black for OLED, lock screen clock
 	  ~/.config/dotfiles/git.conf                     git identity
 	  ~/.config/dotfiles/scripts/gs_zipline_conf.sh   Zipline upload key
 NEXT

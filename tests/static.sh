@@ -66,6 +66,8 @@ no_references_to_removed_programs() {
 configs_validate() {
 	./bootstrap.sh
 	tests/validate-config.sh
+	noctalia theme .config/dotfiles/wallpapers/er-1.jpeg \
+		--render ".config/noctalia/templates/hyprland.lua:$HOME/.config/hypr/noctalia.lua"
 	cp tests/machine.lua "$HOME/.config/dotfiles/machine.lua"
 	tests/validate-config.sh
 	rm "$HOME/.config/hypr/hardware.lua"
@@ -137,11 +139,12 @@ for name, template in registered["user"].items():
 	print(f"output_path = {json.dumps(str(output))}")' "$1"
 }
 
+# templates_render SOURCE...: from a wallpaper, or from a palette file
 templates_render() {
 	local out
 	out=$(mktemp -d -p "$TMP")
 	template_config "$out" > "$TMP/templates.toml"
-	noctalia theme --theme-json .config/noctalia/palettes/oled.json --config "$TMP/templates.toml"
+	noctalia theme "$@" --config "$TMP/templates.toml"
 	diff <(ls "$out") <(ls .config/noctalia/templates)
 	cd "$out" || return
 	json_syntax
@@ -197,7 +200,10 @@ else
 fi
 check "no references to removed programs" "" no_references_to_removed_programs
 check "noctalia palette has terminal colors" "jq" palette_has_terminal_colors
-check "noctalia templates render" "noctalia python3 jq luac diff" templates_render
+check "noctalia templates render from a wallpaper" "noctalia python3 jq luac diff" \
+	templates_render .config/dotfiles/wallpapers/er-1.jpeg --terminal-colors standard
+check "noctalia templates render from the oled palette" "noctalia python3 jq luac diff" \
+	templates_render --theme-json .config/noctalia/palettes/oled.json
 check "hyprland binds and event handlers run" "stow lua Hyprland" hyprland_callbacks_run
 check "programs started by hyprland and hypridle are in the paclists" "stow lua Hyprland" started_programs_are_listed
 check "noctalia msg commands exist" "noctalia" noctalia_commands_exist

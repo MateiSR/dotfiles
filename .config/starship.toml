@@ -6,7 +6,7 @@ error_symbol = "[🞈](red)"
 vimcmd_symbol = "[🞈](yellow)"
 
 [directory]
-style = "blue"
+style = "111"
 format = "[$path]($style) "
 truncation_symbol = "…/"
 

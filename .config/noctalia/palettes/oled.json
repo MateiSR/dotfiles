@@ -24,7 +24,7 @@
       "selection_bg": "#3A3A3F",
       "selection_fg": "#E5E5E7",
       "normal": {
-        "black": "#141416",
+        "black": "#3A3A3F",
         "red": "#E5686B",
         "green": "#7DBB7F",
         "yellow": "#D9B26A",

@@ -25,6 +25,9 @@ require("bufferline").setup({
 		show_close_icon = false,
 		show_buffer_close_icons = false,
 	},
+	highlights = {
+		fill = { bg = { attribute = "bg", highlight = "Normal" } },
+	},
 })
 
 local opts = { noremap = true, silent = true }

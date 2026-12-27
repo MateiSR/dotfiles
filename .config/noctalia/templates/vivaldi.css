@@ -6,7 +6,7 @@
 	--colorBgIntense: {{colors.surface.default.hex}} !important;
 	--colorBgIntenser: {{colors.surface.default.hex}} !important;
 	--colorBgLight: {{colors.surface_container.default.hex}} !important;
-	--colorBgLightIntense: {{colors.hover.default.hex}} !important;
+	--colorBgLightIntense: {{colors.surface_container_high.default.hex}} !important;
 	--colorBgLighter: {{colors.outline_variant.default.hex}} !important;
 	--colorBgAlpha: {{colors.surface.default.hex}} !important;
 	--colorBgAlphaHeavy: {{colors.surface.default.hex}} !important;

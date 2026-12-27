@@ -22,17 +22,17 @@ body {
 	--text-5: {{colors.terminal_bright_black.default.hex}};
 
 	--bg-1: {{colors.outline_variant.default.hex}};
-	--bg-2: {{colors.hover.default.hex}};
+	--bg-2: {{colors.surface_container_high.default.hex}};
 	--bg-3: {{colors.surface_container.default.hex}};
 	--bg-4: {{colors.surface.default.hex}};
 	--hover: {{colors.surface_container.default.hex}};
-	--active: {{colors.hover.default.hex}};
+	--active: {{colors.surface_container_high.default.hex}};
 	--active-2: {{colors.outline_variant.default.hex}};
 	--message-hover: {{colors.surface_container.default.hex}};
 	--mention: {{colors.primary.default.hex}}1a;
 	--mention-hover: {{colors.primary.default.hex}}26;
 	--reply: {{colors.surface_container.default.hex}};
-	--reply-hover: {{colors.hover.default.hex}};
+	--reply-hover: {{colors.surface_container_high.default.hex}};
 
 	--accent-new: {{colors.error.default.hex}};
 	--border-light: {{colors.outline_variant.default.hex}};

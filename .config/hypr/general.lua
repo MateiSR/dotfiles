@@ -1,3 +1,9 @@
+-- Rendered by Noctalia from the wallpaper. It is missing before its first start.
+local themed, colors = pcall(require, "noctalia")
+if not themed then
+	colors = { active_border = "rgb(8E8E93)", inactive_border = "rgb(2A2A2E)", background = "rgb(000000)" }
+end
+
 hl.config({
 	input = {
 		sensitivity = -0.2,
@@ -12,8 +18,8 @@ hl.config({
 		resize_on_border = true,
 
 		col = {
-			active_border = "rgb(5A5A5F)",
-			inactive_border = "rgb(1C1C1F)",
+			active_border = colors.active_border,
+			inactive_border = colors.inactive_border,
 		},
 
 		layout = "master",
@@ -35,7 +41,7 @@ hl.config({
 	},
 
 	misc = {
-		background_color = "rgb(000000)",
+		background_color = colors.background,
 		disable_hyprland_logo = true,
 		force_default_wallpaper = 0,
 

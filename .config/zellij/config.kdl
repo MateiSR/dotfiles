@@ -200,22 +200,22 @@ keybinds clear-defaults=true {
 
 themes {
     terminal {
-        text_unselected { base 7; background 0; emphasis_0 15; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        text_selected { base 15; background 8; emphasis_0 15; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        ribbon_unselected { base 7; background 0; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
-        ribbon_selected { base 15; background 8; emphasis_0 15; emphasis_1 15; emphasis_2 15; emphasis_3 15; }
+        text_unselected { base 7; background 16; emphasis_0 15; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        text_selected { base 15; background 0; emphasis_0 15; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        ribbon_unselected { base 7; background 16; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
+        ribbon_selected { base 16; background 111; emphasis_0 16; emphasis_1 16; emphasis_2 16; emphasis_3 16; }
         // zellij draws every second tab in the hover style, so it has to look unselected.
-        ribbon_hover { base 7; background 0; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
-        table_title { base 15; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        table_cell_unselected { base 7; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        table_cell_selected { base 15; background 8; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        list_unselected { base 7; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        list_selected { base 15; background 8; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
-        frame_unselected { base 8; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 4; emphasis_3 0; }
-        frame_selected { base 7; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 4; emphasis_3 0; }
-        frame_highlight { base 3; background 0; emphasis_0 3; emphasis_1 3; emphasis_2 3; emphasis_3 3; }
-        exit_code_success { base 2; background 0; emphasis_0 6; emphasis_1 0; emphasis_2 5; emphasis_3 4; }
-        exit_code_error { base 1; background 0; emphasis_0 3; emphasis_1 0; emphasis_2 0; emphasis_3 0; }
+        ribbon_hover { base 7; background 16; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
+        table_title { base 15; background 16; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        table_cell_unselected { base 7; background 16; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        table_cell_selected { base 15; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        list_unselected { base 7; background 16; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        list_selected { base 15; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
+        frame_unselected { base 8; background 16; emphasis_0 3; emphasis_1 6; emphasis_2 4; emphasis_3 0; }
+        frame_selected { base 7; background 16; emphasis_0 3; emphasis_1 6; emphasis_2 4; emphasis_3 0; }
+        frame_highlight { base 3; background 16; emphasis_0 3; emphasis_1 3; emphasis_2 3; emphasis_3 3; }
+        exit_code_success { base 2; background 16; emphasis_0 6; emphasis_1 0; emphasis_2 5; emphasis_3 4; }
+        exit_code_error { base 1; background 16; emphasis_0 3; emphasis_1 0; emphasis_2 0; emphasis_3 0; }
         multiplayer_user_colors { player_1 5; player_2 4; player_3 3; player_4 6; player_5 2; player_6 1; player_7 13; player_8 12; player_9 11; player_10 14; }
     }
 }

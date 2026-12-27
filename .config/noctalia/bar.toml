@@ -26,7 +26,7 @@ widget_spacing = 10
 [widget.workspaces]
 show_labels = false
 pill_scale = 0.5
-focused_color = "on_surface"
+focused_color = "primary"
 occupied_color = "on_surface_variant"
 empty_color = "outline_variant"
 

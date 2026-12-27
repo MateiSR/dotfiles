@@ -1,7 +1,7 @@
 [theme]
-source = "custom"
-custom_palette = "oled"
-pure_black_dark = true
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+# Red, green and yellow keep their meaning in diffs and logs.
 terminal_colors = "standard"
 
 [theme.templates]
@@ -12,6 +12,11 @@ builtin_ids = ["btop", "gtk3", "gtk4", "qt"]
 [theme.templates.custom_colors.orange]
 color = "#DB9565"
 blend = false
+
+[theme.templates.user.hyprland]
+input_path = "templates/hyprland.lua"
+output_path = "$XDG_CONFIG_HOME/hypr/noctalia.lua"
+post_hook = "hyprctl reload || true"
 
 [theme.templates.user.kitty]
 input_path = "templates/kitty.conf"

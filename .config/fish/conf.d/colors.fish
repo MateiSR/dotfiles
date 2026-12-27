@@ -11,8 +11,8 @@ set -g fish_color_autosuggestion brblack
 set -g fish_color_error red
 set -g fish_color_valid_path --underline
 set -g fish_color_cancel --reverse
-set -g fish_color_search_match brwhite --background=brblack
-set -g fish_color_selection brwhite --background=brblack
+set -g fish_color_search_match brwhite --background=black
+set -g fish_color_selection brwhite --background=black
 set -g fish_color_history_current --bold
 set -g fish_color_cwd blue
 set -g fish_color_cwd_root red
@@ -23,5 +23,5 @@ set -g fish_color_status red
 set -g fish_pager_color_completion normal
 set -g fish_pager_color_description brblack
 set -g fish_pager_color_prefix brwhite --underline
-set -g fish_pager_color_progress brwhite --background=brblack
-set -g fish_pager_color_selected_background --background=brblack
+set -g fish_pager_color_progress brwhite --background=black
+set -g fish_pager_color_selected_background --background=black

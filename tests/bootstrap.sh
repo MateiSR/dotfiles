@@ -28,11 +28,15 @@ repo_is_linked() {
 }
 
 bootstrap_links_repo() {
+	local noctalia
 	new_home
 	./bootstrap.sh
 	repo_is_linked "$REPO"
 	cmp .config/dotfiles/machine.lua.example "$HOME/.config/dotfiles/machine.lua"
-	cmp .config/dotfiles/noctalia.toml.example "$HOME/.config/noctalia/machine.toml"
+	cmp .config/dotfiles/noctalia.toml.example "$HOME/.config/noctalia/zz-machine.toml"
+	# Noctalia merges in this order, so only the last file can override the others.
+	noctalia=("$HOME"/.config/noctalia/*.toml)
+	[[ ${noctalia[-1]} == */zz-machine.toml ]]
 	cmp .config/dotfiles/git.conf.example "$HOME/.config/dotfiles/git.conf"
 	[[ -f $HOME/.config/dotfiles/scripts/gs_zipline_conf.sh ]]
 }

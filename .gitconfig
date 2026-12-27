@@ -9,9 +9,9 @@
 	hunk-header-decoration-style = none
 	syntax-theme = ansi
 	minus-style = red
-	minus-emph-style = black red
+	minus-emph-style = 16 red
 	plus-style = green
-	plus-emph-style = black green
+	plus-emph-style = 16 green
 [diff]
 	algorithm = histogram
 [merge]

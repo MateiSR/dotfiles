@@ -1,5 +1,20 @@
 # Noctalia settings for this machine only. bootstrap.sh copies this file to
-# ~/.config/noctalia/machine.toml, which Noctalia merges with the tracked files.
+# ~/.config/noctalia/zz-machine.toml. Noctalia merges its files in alphabetical order,
+# so this one has the last word.
+
+# OLED panel: pure black backgrounds, accents still from the wallpaper.
+#
+# [theme]
+# pure_black_dark = true
+#
+# [lockscreen]
+# wallpaper = "color:#000000"
+
+# Colors that ignore the wallpaper, here from palettes/oled.json:
+#
+# [theme]
+# source = "custom"
+# custom_palette = "oled"
 
 # A lock screen with only a clock and the password. Positions are the centers, in
 # logical pixels: these fit 1920x1080. Repeat the three tables for each monitor.
