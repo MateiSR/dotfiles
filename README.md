@@ -66,6 +66,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
 | `system/greetd` | Installed to `/etc/greetd` by `--with-greeter` |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
+| `extras/zen` | Manual setup of the Zen theme |
 | `extras/wallpapers` | The script that draws the black wallpapers |
 | `tests` | Checks of the configs, the package lists and both scripts |
 
@@ -88,7 +89,7 @@ settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
 
 Noctalia makes the colors from the wallpaper. Choose another one with `Super` `W`, and
 the bar, window borders, kitty, Neovim, zellij, GTK, Qt, btop, Zathura, Zed, Vicinae,
-Vivaldi and Discord follow.
+Vivaldi, Zen and Discord follow. The browsers need a restart to pick it up.
 
 - **OLED panel:** `pure_black_dark = true` in `~/.config/noctalia/zz-machine.toml` turns
   the backgrounds black and keeps the accents. The file has this and a black lock screen

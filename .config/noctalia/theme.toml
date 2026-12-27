@@ -47,3 +47,7 @@ output_path = "$XDG_CONFIG_HOME/vivaldi/mods/noctalia.css"
 [theme.templates.user.vencord]
 input_path = "templates/vencord.css"
 output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"
+
+[theme.templates.user.zen]
+input_path = "templates/zen.css"
+output_path = "$XDG_CONFIG_HOME/zen/noctalia.css"
