@@ -19,7 +19,7 @@ jobs:
       - name: Install what the tests use
         run: |
           printf '[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
-          pacman -Syu --noconfirm --needed diffutils fish hyprland jq lua noctalia python shellcheck stow sudo
+          pacman -Syu --noconfirm --needed diffutils fish hyprland jq kitty lua noctalia python shellcheck starship stow sudo zellij zoxide
       - name: Run the tests as a normal user
         run: |
           useradd --create-home tester

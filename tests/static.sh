@@ -154,9 +154,33 @@ palette_has_terminal_colors() {
 	jq -e '.dark.terminal | (.normal | length == 8) and (.bright | length == 8)' .config/noctalia/palettes/oled.json
 }
 
+# These programs start with a broken config too, so what counts is that they stay quiet.
+fish_starts_quietly() {
+	HOME=$(mktemp -d -p "$TMP")
+	mkdir "$HOME/.config"
+	cp -R .config/fish "$HOME/.config/"
+	fish --interactive --command true 2>&1 | absent .
+}
+
+starship_config_loads() {
+	STARSHIP_CONFIG=.config/starship.toml starship prompt 2>&1 | absent WARN
+}
+
+kitty_config_loads() {
+	kitty +runpy 'from kitty.config import load_config; load_config(".config/kitty/kitty.conf")' 2>&1 | absent Ignoring
+}
+
+zellij_config_loads() {
+	zellij --config .config/zellij/config.kdl --layout .config/zellij/layouts/dev.kdl setup --check
+}
+
 check "shell syntax" "" shell_syntax
 check "shellcheck" "shellcheck" shell_lint
 check "fish syntax" "fish" fish_syntax
+check "fish starts without errors" "fish starship zoxide" fish_starts_quietly
+check "starship config loads" "starship" starship_config_loads
+check "kitty config loads" "kitty" kitty_config_loads
+check "zellij config and layout load" "zellij" zellij_config_loads
 check "lua syntax" "luac" lua_syntax
 check "toml syntax" "python3" toml_syntax
 check "json syntax" "jq" json_syntax
