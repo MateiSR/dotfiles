@@ -4,7 +4,8 @@ mateisr.com
 
 Arch Linux with [Hyprland](https://hypr.land) and
 [Noctalia](https://docs.noctalia.dev) as the desktop shell, fish, kitty and
-Neovim. Dark only, with a pure black background for OLED panels.
+Neovim. Dark, with the colors taken from the wallpaper and pure black as an option for
+OLED panels.
 
 ## Install
 
@@ -76,7 +77,7 @@ ignores them.
 | File in `~/.config` | Content |
 |---|---|
 | `dotfiles/machine.lua` | Monitors, GPU, workspaces per monitor, input devices, autostart |
-| `noctalia/machine.toml` | Noctalia settings per monitor, such as a clock on the lock screen |
+| `noctalia/zz-machine.toml` | Pure black for an OLED panel, a clock on the lock screen, any other Noctalia setting |
 | `dotfiles/git.conf` | Git identity |
 | `dotfiles/scripts/gs_zipline_conf.sh` | Zipline domain and upload key |
 
@@ -85,21 +86,24 @@ settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
 
 ## Theme
 
-The colors come from `.config/noctalia/palettes/oled.json`. To change one, edit
-the file and run `./bootstrap.sh`, or with Noctalia running:
+Noctalia makes the colors from the wallpaper. Choose another one with `Super` `W`, and
+the bar, window borders, kitty, Neovim, zellij, GTK, Qt, btop, Zathura, Zed, Vicinae,
+Vivaldi and Discord follow.
 
-```sh
-noctalia msg config-reload
-noctalia msg templates-apply
-```
+- **OLED panel:** `pure_black_dark = true` in `~/.config/noctalia/zz-machine.toml` turns
+  the backgrounds black and keeps the accents. The file has this and a black lock screen
+  ready to uncomment. To switch back and forth, run
+  `noctalia msg config-set theme.pure_black_dark true` (or `false`). That choice is
+  saved and wins over the file.
+- **Fixed colors:** the same file can select `palettes/oled.json` or a palette built into
+  Noctalia, such as Catppuccin or Nord.
+- **Another character:** `wallpaper_scheme` in `theme.toml` decides how strong the colors
+  are. `noctalia theme IMAGE --scheme NAME` prints the result without changing anything.
 
-- Terminal programs use the 16 terminal colors, which kitty gets from the palette.
-- Other apps get a file rendered from `.config/noctalia/templates`, registered in
-  `.config/noctalia/theme.toml`. The files appear when Noctalia starts for the
-  first time.
-- Three places hold their own colors: orange in `theme.toml`, because the palette
-  format has none, the black lock screen in `shell.toml`, and the window borders
-  and background in `.config/hypr/general.lua`.
+Terminal programs use the 16 terminal colors, where red and green stay red and green
+with any wallpaper. The other apps get a file rendered from
+`.config/noctalia/templates`, registered in `theme.toml`. The files appear when Noctalia
+starts for the first time.
 
 Changes made in the Noctalia settings window go to
 `~/.local/state/noctalia/settings.toml` and silently override the files in this

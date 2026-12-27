@@ -20,15 +20,19 @@ Run `tests/run.sh` before each commit. A check that would have caught a bug belo
 
 - Existing keybinds are muscle memory. Do not move or drop one without being asked.
   New binds need a free key and a `description`, which the cheat sheet (`Super+/`) shows.
-- Colors have one source, `.config/noctalia/palettes/oled.json`. Terminal programs use
-  the 16 ANSI colors, never hex. Neovim and graphical apps get a template in
-  `.config/noctalia/templates`.
-- The look is flat and quiet: true black, hairline neutral borders, one accent for focus
-  and toggles. No gradients, glow, blur, floating pills or decorative icons.
+- Colors have one source, the palette Noctalia makes from the wallpaper. Never write a
+  color into a config. Terminal programs use the 16 ANSI colors, plus 16 for the
+  background and 111 for the accent. Neovim, Hyprland and graphical apps get a template
+  in `.config/noctalia/templates`.
+- Pure black is a choice per machine, so a change has to look right with
+  `pure_black_dark` on and off. Put text on `surface*` roles, not on `hover`, which is
+  a strong color in many palettes.
+- The look is flat and quiet: hairline borders, one accent for focus and toggles. No
+  gradients, glow, blur, floating pills or decorative icons.
 - A Noctalia template must write to an untracked path. Its output and hooks follow
   symlinks, so a tracked path would change this repo at runtime.
 - Monitors, scaling, VRR, HDR and GPU settings belong in `machine.lua`, Noctalia settings
-  per monitor in `machine.toml`. Git ignores both. The fields of `machine.lua` are
+  per monitor in `zz-machine.toml`. Git ignores both. The fields of `machine.lua` are
   a contract with existing machines: add, do not rename.
 - Never enable or disable a display manager from a script.
 - A new file or directory at the root is linked into `$HOME` only if the first rule of
