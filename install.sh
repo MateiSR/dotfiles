@@ -6,6 +6,8 @@ umask 022
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 SPLIT_REPO=https://github.com/zjeffer/split-monitor-workspaces
 SPLIT_DIR=$HOME/.config/hypr/plugins/split-monitor-workspaces
+SOUND_REPO=https://github.com/cadecomposer/modern-minimal-ui-sounds
+SOUND_DIR=$HOME/.local/share/sounds/modern-minimal-ui-sounds
 
 usage() {
 	cat <<'EOT'
@@ -135,6 +137,7 @@ for tool in sudo curl stow; do
 done
 check_packages
 check_checkout "$SPLIT_REPO" "$SPLIT_DIR"
+check_checkout "$SOUND_REPO" "$SOUND_DIR"
 if command -v stow >/dev/null && ! output=$(./bootstrap.sh --dry-run 2>&1); then
 	problems+=("the dotfiles cannot be linked:
 $output")
@@ -161,6 +164,13 @@ if ! command -v paru >/dev/null; then
 	run makepkg --dir "$paru_dir" -si --needed
 fi
 run paru -S --needed paru "${aur_packages[@]}"
+
+step "Sound theme"
+update_checkout "$SOUND_REPO" "$SOUND_DIR" main
+# The theme's own screen-capture.ogg links to a path on its author's machine. This one is
+# found first, and hiding untracked files keeps the checkout clean for the next run.
+run git -C "$SOUND_DIR" config status.showUntrackedFiles no
+run ln -sfn camera-shutter.ogg "$SOUND_DIR/stereo/screen-capture.oga"
 
 step "Hyprland plugin"
 # hyprpm also exits 1 when an unrelated plugin fails to build or when the

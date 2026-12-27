@@ -12,6 +12,7 @@ local commands = {
 
 	"gsettings set org.gnome.desktop.interface font-name 'Inter 11'",
 	"gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'",
+	"gsettings set org.gnome.desktop.sound theme-name modern-minimal-ui-sounds",
 
 	-- plugins.lua sets up split-monitor-workspaces on this reload, even without hyprpm.
 	"hyprpm reload -n; hyprctl reload",

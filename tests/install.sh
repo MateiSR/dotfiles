@@ -61,6 +61,8 @@ install_full_run() {
 	grep "^makepkg " "$LOG"
 	[[ -L $HOME/.config/hypr/hyprland.lua ]]
 	grep -E "^git clone .*--branch release/0.57.x .*/split-monitor-workspaces$" "$LOG"
+	grep -E "^git clone .*/modern-minimal-ui-sounds$" "$LOG"
+	[[ $(readlink "$HOME/.local/share/sounds/modern-minimal-ui-sounds/stereo/screen-capture.oga") == camera-shutter.ogg ]]
 	grep "^noctalia config validate" "$LOG"
 	grep "^Hyprland --verify-config" "$LOG"
 	./install.sh

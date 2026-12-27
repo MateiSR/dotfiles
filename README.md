@@ -30,7 +30,8 @@ The script first checks that every package name still exists, that the dotfiles
 can be linked and that the plugin checkouts are clean. If anything is wrong it
 lists all problems and stops before changing the system. It then links the
 dotfiles, installs the paclists, `paru`, the AUR packages and the Hyprland
-plugins, and validates the Hyprland and Noctalia configs at the end.
+plugins, downloads the sound theme, and validates the Hyprland and Noctalia configs at
+the end.
 
 Two things to know about the paclists: `rust` conflicts with `rustup`, so swap the name
 if you use that, and Docker is installed but not started
@@ -113,7 +114,9 @@ Changes made in the Noctalia settings window go to
 repo. Move a setting you want to keep into `.config/noctalia` and delete it there.
 `Super` `X` saves its choice in the same file on purpose, so it survives a restart.
 
-The fonts are Inter and JetBrainsMono Nerd Font.
+The fonts are Inter and JetBrainsMono Nerd Font. The sounds are
+[Modern Minimal UI Sounds](https://github.com/cadecomposer/modern-minimal-ui-sounds),
+which `install.sh` downloads to `~/.local/share/sounds`.
 
 ## Keys
 

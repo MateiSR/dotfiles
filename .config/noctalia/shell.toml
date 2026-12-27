@@ -67,6 +67,11 @@ transition = ["fade"]
 [wallpaper.default]
 path = "~/.config/dotfiles/wallpapers/er-1.jpeg"
 
+[audio]
+# install.sh downloads it. Without it, the freedesktop sounds play.
+sound_theme = "modern-minimal-ui-sounds"
+sound_volume = 0.3
+
 [brightness]
 enable_ddcutil = true
 minimum_brightness = 0.05

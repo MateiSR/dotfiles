@@ -23,7 +23,7 @@ case "$name $*" in
 		;;
 	"git clone "*)
 		dir=${*: -1}
-		mkdir -p "$dir"
+		mkdir -p "$dir/stereo"
 		echo "${*: -2:1}" > "$dir/origin"
 		;;
 	"git -C "*" remote get-url origin") cat "$2/origin" ;;
