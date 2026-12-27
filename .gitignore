@@ -1,5 +1,6 @@
 # Machine-local files
 .config/dotfiles/machine.lua
+.config/noctalia/machine.toml
 .config/dotfiles/git.conf
 .config/dotfiles/scripts/gs_zipline_conf.sh
 .config/fish/fish_variables

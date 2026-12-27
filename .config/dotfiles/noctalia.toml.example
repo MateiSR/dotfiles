@@ -1,0 +1,29 @@
+# Noctalia settings for this machine only. bootstrap.sh copies this file to
+# ~/.config/noctalia/machine.toml, which Noctalia merges with the tracked files.
+
+# A lock screen with only a clock and the password. Positions are the centers, in
+# logical pixels: these fit 1920x1080. Repeat the three tables for each monitor.
+#
+# [lockscreen_widgets]
+# enabled = true
+#
+# [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
+# type = "login_box"
+# output = "DP-1"
+# cx = 960.0
+# cy = 600.0
+#
+# [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+# layout = "compact"
+# show_unlock_hint = false
+#
+# [lockscreen_widgets.widget."clock@DP-1"]
+# type = "clock"
+# output = "DP-1"
+# cx = 960.0
+# cy = 420.0
+# box_width = 400.0
+# box_height = 140.0
+#
+# [lockscreen_widgets.widget."clock@DP-1".settings]
+# format = "{:%H:%M}"

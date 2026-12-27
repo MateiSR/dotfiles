@@ -78,11 +78,12 @@ while IFS= read -r -d '' link; do
 done < <(find "$HOME" -maxdepth 1 -xtype l -print0; find "$HOME/.config" -xtype l -print0)
 
 copy_example() {
-	[[ -e $HOME/.config/dotfiles/$2 ]] || cp -v -- "$ROOT/.config/dotfiles/$1" "$HOME/.config/dotfiles/$2"
+	[[ -e $HOME/.config/$2 ]] || cp -v -- "$ROOT/.config/dotfiles/$1" "$HOME/.config/$2"
 }
-copy_example machine.lua.example machine.lua
-copy_example git.conf.example git.conf
-copy_example scripts/gs_zipline_conf_example.sh scripts/gs_zipline_conf.sh
+copy_example machine.lua.example dotfiles/machine.lua
+copy_example noctalia.toml.example noctalia/machine.toml
+copy_example git.conf.example dotfiles/git.conf
+copy_example scripts/gs_zipline_conf_example.sh dotfiles/scripts/gs_zipline_conf.sh
 
 # Hyprland reloads by itself when a pull changes its config, but that is before
 # files that are new in the repo are linked.
@@ -98,6 +99,7 @@ cat <<-'NEXT'
 
 	Done. Machine settings, not tracked by git:
 	  ~/.config/dotfiles/machine.lua                  monitors, gpu, plugins, autostart
+	  ~/.config/noctalia/machine.toml                 lock screen clock, other Noctalia settings
 	  ~/.config/dotfiles/git.conf                     git identity
 	  ~/.config/dotfiles/scripts/gs_zipline_conf.sh   Zipline upload key
 NEXT

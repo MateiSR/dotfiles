@@ -32,6 +32,7 @@ bootstrap_links_repo() {
 	./bootstrap.sh
 	repo_is_linked "$REPO"
 	cmp .config/dotfiles/machine.lua.example "$HOME/.config/dotfiles/machine.lua"
+	cmp .config/dotfiles/noctalia.toml.example "$HOME/.config/noctalia/machine.toml"
 	cmp .config/dotfiles/git.conf.example "$HOME/.config/dotfiles/git.conf"
 	[[ -f $HOME/.config/dotfiles/scripts/gs_zipline_conf.sh ]]
 }
