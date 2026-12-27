@@ -119,50 +119,6 @@ def moonlit_sea():
     return image
 
 
-def dunes():
-    """Dunes in low sun from the right: gentle slopes catch the light, slip faces stay black."""
-    seed, spacing, crest = 160, 10, 0.74
-    horizon, eye_x, eye_height, focal = 0.36, 35, 4.5, 2.0
-    sun = np.radians(8)
-
-    def height(x, z):
-        bend = 5 * noise(x * 0.035, z * 0.035, seed) + noise(x * 0.09, z * 0.09, seed + 1)
-        phase = (x + bend) / spacing % 1
-        lit_side = np.clip(1 - phase / crest, 0, 1) ** 2.6
-        slip_face = np.clip((phase - crest) / (1 - crest), 0, 1) ** 1.4
-        size = 1.7 * np.clip(1 + 0.35 * noise(x * 0.05, z * 0.05, seed + 2), 0.3, None)
-        return size * (lit_side + slip_face) + 0.35 * noise(x * 0.05, z * 0.05, seed + 3)
-
-    # Find where each ray lands: the first depth at which the terrain rises above it.
-    x, y = screen()
-    direction = (x[0] - ASPECT / 2) / focal
-    depth = np.geomspace(6, 88, 3000, dtype=np.float32)
-    terrain = height(eye_x + direction * depth[:, None], depth[:, None])
-    visible = np.maximum.accumulate((terrain - eye_height) / depth[:, None] * focal)
-    hit = np.stack([np.interp(horizon - y[:, 0], column, depth, right=np.inf) for column in visible.T], axis=1)
-    sky = np.isinf(hit)
-    z = np.where(sky, 88, hit).astype(np.float32)
-    x = eye_x + direction * z
-
-    # Sweeping towards the sun gives the height below which each point is in shadow.
-    extent, columns, rows = 90, 16384, 1024
-    grid_x = np.arange(columns, dtype=np.float32) * extent / columns
-    grid_z = np.arange(rows, dtype=np.float32) * extent / rows
-    fall = grid_x * np.tan(sun)
-    shadow = np.maximum.accumulate((height(grid_x, grid_z[:, None]) - fall)[:, ::-1], axis=1)[:, ::-1] + fall
-    ground = height(x, z)
-    shade = sample(shadow, x * columns / extent, z * rows / extent) - ground
-    in_sun = 1 - smoothstep(0, 0.05, shade)
-
-    step = 0.01
-    slope_x = (height(x + step, z) - ground) / step
-    slope_z = (height(x, z + step) - ground) / step
-    facing = np.sin(sun) - slope_x * np.cos(sun) * 0.98 + slope_z * np.cos(sun) * 0.2
-    facing = np.clip(facing / np.sqrt(1 + slope_x**2 + slope_z**2), 0, None)
-    haze = np.exp(-np.clip(z - 15, 0, None) / 45) * (1 - smoothstep(55, 85, z))
-    return np.where(sky, 0, 0.9 * (facing * in_sun * haze) ** 1.7)
-
-
 def star_trails():
     """An hour and a half of stars turning around the pole, cut off by a mountain range."""
     x, y = screen()
@@ -224,7 +180,6 @@ def save(image, path):
 
 WALLPAPERS = {
     "crescent": crescent,
-    "dunes": dunes,
     "moonlit-sea": moonlit_sea,
     "red-sun-ridge": red_sun_ridge,
     "star-trails": star_trails,
