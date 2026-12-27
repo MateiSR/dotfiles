@@ -22,7 +22,33 @@ hl.window_rule({
 	size = { "monitor_w * 0.5625", "monitor_h * 0.85" },
 })
 
-local dialogs = {
+-- Hyprland floats dialogs at any size they ask for, even off the screen. Smaller ones keep
+-- their size. This runs once, when the window opens, so resizing by hand is not limited.
+local dialog = {
+	size = { "min(window_w, monitor_w * 0.6)", "min(window_h, monitor_h * 0.7)" },
+	center = true,
+}
+
+-- X11 is left out because its menus are floating windows too.
+hl.window_rule({
+	name = "dialogs",
+	match = { float = true, xwayland = false },
+	size = dialog.size,
+	center = dialog.center,
+})
+
+-- The file picker of every app that uses the portal. It only says that it is a dialog after
+-- Hyprland has given it the size of a tile, so it has to float from the start.
+hl.window_rule({
+	name = "file-picker",
+	match = { class = "^xdg-desktop-portal-gtk$" },
+	float = true,
+	size = dialog.size,
+	center = dialog.center,
+})
+
+-- Small apps that are nicer floating. Dialogs do not belong here, the rules above have them.
+local small_apps = {
 	"org\\.pulseaudio\\.pavucontrol",
 	"nm-connection-editor",
 	"blueman-manager",
@@ -30,14 +56,12 @@ local dialogs = {
 	"qt5ct",
 	"qt6ct",
 	"com\\.sidevesh\\.Luminance",
-	"xdg-desktop-portal-gtk", -- file picker
 	"hyprland-share-picker",
 }
 hl.window_rule({
-	name = "dialogs",
-	match = { class = "^(" .. table.concat(dialogs, "|") .. ")$" },
+	name = "small-apps",
+	match = { class = "^(" .. table.concat(small_apps, "|") .. ")$" },
 	float = true,
-	center = true,
 })
 
 hl.window_rule({
