@@ -32,4 +32,5 @@ for folder in "${folders[@]}"; do
 	sed -E "s/#(a4caee|62a0ea|afd4ff|c0d5ea)/$front/g; s/#438de6/$back/g" "$folder" > "$theme/places/.new"
 	mv "$theme/places/.new" "$theme/places/${folder##*/}"
 done
+# Only here, not at login: GTK 4 shows no icons at all with a theme that does not exist yet.
 gsettings set org.gnome.desktop.interface icon-theme noctalia
