@@ -1,2 +1,18 @@
+# The fallbacks work on a machine without delta.
+[core]
+	pager = delta || less -FR
+[interactive]
+	diffFilter = delta --color-only || cat
+[delta]
+	navigate = true
+	syntax-theme = ansi
+	minus-style = red
+	minus-emph-style = black red
+	plus-style = green
+	plus-emph-style = black green
+[diff]
+	algorithm = histogram
+[merge]
+	conflictStyle = zdiff3
 [include]
 	path = ~/.config/dotfiles/git.conf
