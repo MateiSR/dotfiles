@@ -7,6 +7,10 @@ corner_radius_scale = 0.75
 # Vicinae keeps the clipboard history.
 clipboard_enabled = false
 
+# Ignored when the greeter is not installed.
+[shell.greeter_sync]
+auto_sync = true
+
 [shell.animation]
 speed = 2.0
 

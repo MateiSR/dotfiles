@@ -1,0 +1,8 @@
+[session]
+default = "Hyprland"
+
+[appearance]
+# The colors and wallpaper that Noctalia syncs.
+scheme = "Synced"
+hide_logo = true
+scheme_selector_position = "hidden"

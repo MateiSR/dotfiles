@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Runs the real install.sh with fake system commands. Sourced by run.sh.
 
-FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
+FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
 
 fake_system() {
 	local name bin
@@ -20,8 +20,9 @@ fake_system() {
 	}
 	export -f command
 	: > "$LOG"
-	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d"
+	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d" "$HOME/fake-lib/noctalia-greeter"
 	echo stock > "$HOME/fake-etc/greetd/config.toml"
+	echo stock > "$HOME/fake-lib/noctalia-greeter/greeter.toml"
 	echo "auth include system-local-login" > "$HOME/fake-etc/pam.d/greetd"
 }
 
@@ -99,16 +100,20 @@ install_warns_about_a_session_without_lock() {
 }
 
 install_greeter_twice() {
-	local etc
+	local etc lib
 	fake_system
 	etc=$HOME/fake-etc
+	lib=$HOME/fake-lib/noctalia-greeter
 	./install.sh --with-greeter
 	./install.sh --with-greeter
 	cmp system/greetd/config.toml "$etc/greetd/config.toml"
 	[[ $(cat "$etc"/greetd/config.toml.*) == stock ]]
+	cmp system/greetd/greeter.toml "$lib/greeter.toml"
+	[[ $(cat "$lib"/greeter.toml.*) == stock ]]
 	[[ $(grep -c pam_gnome_keyring "$etc/pam.d/greetd") == 2 ]]
 	[[ $(head -n 1 "$etc/pam.d/greetd") == "auth include system-local-login" ]]
 	grep "^sudo noctalia-greeter-apply-appearance --setup-system" "$LOG"
+	grep "^sudo noctalia-greeter passwordless-sync enable $(id -un)$" "$LOG"
 	absent systemctl "$LOG"
 }
 

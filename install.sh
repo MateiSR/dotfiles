@@ -191,6 +191,12 @@ if $WITH_GREETER; then
 	keyring='auth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n'
 	run sudo sed -i -z "/pam_gnome_keyring/! s/\$/$keyring/" /etc/pam.d/greetd
 	run sudo noctalia-greeter-apply-appearance --setup-system
+	# The setup rewrites greeter.toml on every run, so numbered backups would pile up.
+	greeter_toml=/var/lib/noctalia-greeter/greeter.toml
+	run sudo cp --update=none "$greeter_toml" "$greeter_toml.orig"
+	run sudo install -m644 system/greetd/greeter.toml "$greeter_toml"
+	# Without this, every automatic sync would ask for a password.
+	run sudo noctalia-greeter passwordless-sync enable "$(id -un)"
 fi
 
 if ! $DRY_RUN; then

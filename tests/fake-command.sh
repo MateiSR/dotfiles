@@ -35,5 +35,8 @@ case "$name $*" in
 		;;
 	"noctalia config validate "*) echo "${NOCTALIA_SAYS:-Config is valid}" ;;
 	"noctalia msg "*) exit 1 ;;
-	"sudo install "*|"sudo sed "*) "${@//\/etc\//$HOME/fake-etc/}" ;;
+	"sudo install "*|"sudo sed "*|"sudo cp "*)
+		set -- "${@//\/etc\//$HOME/fake-etc/}"
+		"${@//\/var\/lib\//$HOME/fake-lib/}"
+		;;
 esac

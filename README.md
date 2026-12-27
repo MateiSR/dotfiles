@@ -64,7 +64,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `.config/hypr` | Hyprland, hypridle and the screen sharing portal |
 | `.config/dotfiles` | Scripts, wallpapers and the examples of the machine-local files |
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
-| `system/greetd` | Installed to `/etc/greetd` by `--with-greeter` |
+| `system/greetd` | The greetd and greeter configs that `--with-greeter` installs |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
 | `extras/zen` | Manual setup of the Zen theme |
 | `extras/wallpapers` | The script that draws the black wallpapers |
@@ -154,8 +154,14 @@ them use the terminal colors.
 `/etc/greetd/config.toml` (the old file stays next to it as a numbered backup)
 and lets greetd unlock the GNOME keyring at login. It never enables or disables
 a display manager. It prints the two `systemctl` commands for that, to run when
-you are ready to reboot. To copy the wallpaper and colors to the login screen,
-use Settings → Security → Noctalia Greeter → Sync Now.
+you are ready to reboot.
+
+The login screen follows the wallpaper and colors by itself whenever they change.
+For that, `--with-greeter` allows your user to run this one sync without a password.
+Run `noctalia msg greeter-sync` once after installing, as nothing has changed yet.
+The greeter starts Hyprland by default. Its settings are in
+`system/greetd/greeter.toml`; the first version found is kept as
+`/var/lib/noctalia-greeter/greeter.toml.orig`.
 
 ## Coming from the Ironbar and Matugen setup
 
