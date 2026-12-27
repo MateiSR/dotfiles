@@ -69,6 +69,7 @@ minimum_brightness = 0.05
 
 [notification]
 show_progress_bar = false
+follow_focused_output = true
 
 [osd]
 position = "bottom_center"
