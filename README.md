@@ -89,7 +89,9 @@ settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
 
 Noctalia makes the colors from the wallpaper. Choose another one with `Super` `W`, and
 the bar, window borders, kitty, Neovim, zellij, GTK, Qt, btop, Zathura, Zed, Vicinae,
-Vivaldi, Zen and Discord follow. The browsers need a restart to pick it up.
+Vivaldi, Zen and Discord follow. The browsers and open GTK windows need a restart to
+pick it up. Folder icons change at once: `folder-icons.sh` recolors the ones of Adwaita.
+An open file dialog closes when the colors change.
 
 - **OLED panel:** `pure_black_dark = true` in `~/.config/noctalia/zz-machine.toml` turns
   the backgrounds black and keeps the accents. The file has this and a black lock screen

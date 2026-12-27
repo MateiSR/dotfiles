@@ -1,0 +1,15 @@
+[Icon Theme]
+Name=Noctalia
+Comment=Adwaita with folders in the palette colors, made by folder-icons.sh
+Inherits=Adwaita
+Directories=places
+# folder-icons.sh reads the first four colors. The surface is here so that a change of
+# only the background still changes this file, and Noctalia runs the hook.
+# colors {{colors.primary_fixed_dim.default.hex}} {{colors.secondary_fixed_dim.default.hex}} {{colors.on_primary_fixed_variant.default.hex}} {{colors.on_secondary_fixed_variant.default.hex}} {{colors.surface.default.hex}}
+
+[places]
+Context=Places
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable

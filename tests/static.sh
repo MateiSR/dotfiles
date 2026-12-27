@@ -155,6 +155,20 @@ templates_render() {
 	lua_syntax
 }
 
+# Fails when an update of Adwaita changes the colors that folder-icons.sh replaces.
+folder_icons_follow_the_palette() {
+	local theme
+	export GSETTINGS_BACKEND=memory XDG_DATA_HOME=$TMP/data
+	theme=$XDG_DATA_HOME/icons/noctalia
+	noctalia theme "$@" --render ".config/noctalia/templates/icons.theme:$theme/index.theme"
+	.config/dotfiles/scripts/folder-icons.sh
+	rsvg-convert "$theme/places/folder.svg" > /dev/null
+	[[ -e $theme/places/user-home.svg && -e $theme/places/inode-directory.svg ]]
+	# What is left are the grays of the network folder.
+	grep -hoE '#[0-9a-f]{6}' "$theme"/places/*.svg | sort -u > "$TMP/icon-colors"
+	[[ $(grep -cvE '^#(313133|77767b|9a9996|aeadab|c0bfbc)$' "$TMP/icon-colors") == 2 ]]
+}
+
 # Noctalia silently falls back to its own palette without this block.
 palette_has_terminal_colors() {
 	jq -e '.dark.terminal | (.normal | length == 8) and (.bright | length == 8)' .config/noctalia/palettes/oled.json
@@ -207,6 +221,10 @@ check "noctalia templates render from a wallpaper" "noctalia python3 jq luac dif
 	templates_render .config/dotfiles/wallpapers/er-1.jpeg --terminal-colors standard
 check "noctalia templates render from the oled palette" "noctalia python3 jq luac diff" \
 	templates_render --theme-json .config/noctalia/palettes/oled.json
+check "folder icons follow a wallpaper" "noctalia gsettings rsvg-convert" \
+	folder_icons_follow_the_palette .config/dotfiles/wallpapers/er-1.jpeg
+check "folder icons follow the oled palette" "noctalia gsettings rsvg-convert" \
+	folder_icons_follow_the_palette --theme-json .config/noctalia/palettes/oled.json
 check "hyprland binds and event handlers run" "stow lua Hyprland" hyprland_callbacks_run
 check "programs started by hyprland and hypridle are in the paclists" "stow lua Hyprland" started_programs_are_listed
 check "noctalia msg commands exist" "noctalia" noctalia_commands_exist
