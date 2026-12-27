@@ -1,33 +1,23 @@
 #!/usr/bin/env bash
-# Open the "dev" tmux session, creating it first if needed. -r recreates it, -k kills it.
+# Open the "dev" zellij session, creating it first if needed. -r recreates it, -k kills it.
 set -euo pipefail
 
-session="dev"
-# "=" matches the exact name; a plain target would also match "development".
-target="=$session"
+session=dev
 
 case ${1:-} in
--r) tmux kill-session -t "$target" 2>/dev/null || true ;;
--k)
-	tmux kill-session -t "$target" 2>/dev/null || true
-	exit
-	;;
-"") ;;
+-r | -k) zellij delete-session --force "$session" >/dev/null 2>&1 || true ;;
+# Leaves a running session alone, but clears what zellij saved of an ended one.
+"") zellij delete-session "$session" >/dev/null 2>&1 || true ;;
 *)
 	printf 'usage: %s [-r|-k]\n' "$0" >&2
 	exit 2
 	;;
 esac
 
-if ! tmux has-session -t "$target" 2>/dev/null; then
-	tmux new-session -d -s "$session" -n editor
-	tmux send-keys -t "$target:editor" nvim Enter
-	tmux new-window -d -t "$target:" -n console
-	tmux new-window -d -t "$target:" -n top
-	tmux send-keys -t "$target:top" btop Enter
+if [[ ${1:-} == -k ]]; then
+	exit
+elif [[ -n ${ZELLIJ:-} ]]; then
+	exec zellij action switch-session "$session" --layout "$session"
+else
+	exec zellij attach --create "$session" options --default-layout "$session"
 fi
-
-if [[ -n ${TMUX:-} ]]; then
-	exec tmux switch-client -t "$target"
-fi
-exec tmux attach-session -t "$target"
