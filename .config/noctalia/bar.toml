@@ -24,6 +24,7 @@ auto_hide_delay_ms = 1000
 # Windows make room for the bar only while it shows.
 reserve_space = true
 auto_hide_reserve_space = true
+show_on_workspace_switch = false
 widget_spacing = 10
 
 [widget.workspaces]
