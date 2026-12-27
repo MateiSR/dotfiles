@@ -7,6 +7,9 @@ corner_radius_scale = 0.75
 # Vicinae keeps the clipboard history.
 clipboard_enabled = false
 
+[shell.animation]
+speed = 2.0
+
 [shell.panel]
 session_placement = "floating"
 session_position = "center"
@@ -65,8 +68,6 @@ enable_ddcutil = true
 minimum_brightness = 0.05
 
 [notification]
-# Clears the bar, which reserves no space.
-offset_y = 38
 show_progress_bar = false
 
 [osd]

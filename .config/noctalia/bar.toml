@@ -18,9 +18,12 @@ thickness = 30
 margin_ends = 0
 radius = 0
 shadow = false
-smart_auto_hide = true
-# Reserving space would leave a permanent gap, or resize windows on every reveal.
-reserve_space = false
+# Not smart_auto_hide, which ignores the delay.
+auto_hide = true
+auto_hide_delay_ms = 1000
+# Windows make room for the bar only while it shows.
+reserve_space = true
+auto_hide_reserve_space = true
 widget_spacing = 10
 
 [widget.workspaces]

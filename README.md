@@ -125,7 +125,7 @@ The fonts are Inter and JetBrainsMono Nerd Font.
 | `Super` `H` `J` `K` `L` | Move the focus; with `Shift`, resize |
 | `Super` `1` to `5` | Workspaces of the current monitor; with `Shift`, move the window there |
 | `Super` `Space` | Switch between the master and dwindle layouts |
-| `Super` `X` | Pin the bar, or let it hide behind windows |
+| `Super` `X` | Pin the bar of the focused monitor, or let it hide |
 | `Alt` `Tab` | Switch between the two monitors |
 | `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text, `Super` `Shift` records the screen |
 | `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |

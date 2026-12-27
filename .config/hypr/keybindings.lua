@@ -37,11 +37,11 @@ bind(mod .. " + SHIFT + Print", "Start or stop recording the screen", scripts ..
 -- recreates the bar.
 bind(
 	mod .. " + X",
-	"Pin the bar or let it hide",
+	"Pin the bar of this monitor or let it hide",
 	[[
-		pinned=$(noctalia msg config-get bar.default.reserve_space)
-		if [ "$pinned" = true ]; then pin=false hide=true; else pin=true hide=false; fi
-		noctalia msg config-set bar.default "{ reserve_space = $pin, smart_auto_hide = $hide }"
+		bar=bar.default.monitor.$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')
+		if [ "$(noctalia msg config-get $bar.auto_hide)" = false ]; then hide=true; else hide=false; fi
+		noctalia msg config-set $bar "{ auto_hide = $hide, smart_auto_hide = false, reserve_space = true }"
 	]]
 )
 bind(mod .. " + W", "Change wallpaper", "noctalia msg panel-toggle wallpaper")
