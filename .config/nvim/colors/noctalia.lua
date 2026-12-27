@@ -17,7 +17,6 @@ local groups = {
 	SignColumn = { fg = c.faint },
 	NonText = { fg = c.faint },
 	Whitespace = { fg = c.line },
-	EndOfBuffer = { fg = c.line },
 	Conceal = { fg = c.muted },
 	Folded = { fg = c.muted, bg = c.raised },
 	MatchParen = { bg = c.selection, bold = true },

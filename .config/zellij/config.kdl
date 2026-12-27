@@ -204,7 +204,8 @@ themes {
         text_selected { base 15; background 8; emphasis_0 15; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
         ribbon_unselected { base 7; background 0; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
         ribbon_selected { base 15; background 8; emphasis_0 15; emphasis_1 15; emphasis_2 15; emphasis_3 15; }
-        ribbon_hover { base 15; background 8; emphasis_0 15; emphasis_1 15; emphasis_2 15; emphasis_3 15; }
+        // zellij draws every second tab in the hover style, so it has to look unselected.
+        ribbon_hover { base 7; background 0; emphasis_0 4; emphasis_1 15; emphasis_2 4; emphasis_3 4; }
         table_title { base 15; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
         table_cell_unselected { base 7; background 0; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
         table_cell_selected { base 15; background 8; emphasis_0 3; emphasis_1 6; emphasis_2 2; emphasis_3 4; }
@@ -226,3 +227,4 @@ scroll_buffer_size 50000
 default_mode "locked"
 default_shell "fish"
 show_startup_tips false
+show_release_notes false

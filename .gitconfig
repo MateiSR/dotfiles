@@ -5,6 +5,8 @@
 	diffFilter = delta --color-only || cat
 [delta]
 	navigate = true
+	file-decoration-style = none
+	hunk-header-decoration-style = none
 	syntax-theme = ansi
 	minus-style = red
 	minus-emph-style = black red
