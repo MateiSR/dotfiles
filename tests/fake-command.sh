@@ -28,6 +28,8 @@ case "$name $*" in
 		;;
 	"git -C "*" remote get-url origin") cat "$2/origin" ;;
 	makepkg*) ln -s "$0" "$(dirname -- "$0")/paru" ;;
+	"rustup default") [[ -e $HOME/.rustup ]] ;;
+	"rustup default stable") mkdir "$HOME/.rustup" ;;
 	"noctalia config validate "*) echo "${NOCTALIA_SAYS:-Config is valid}" ;;
 	"noctalia msg "*) exit 1 ;;
 	"sudo install "*|"sudo sed "*|"sudo cp "*)

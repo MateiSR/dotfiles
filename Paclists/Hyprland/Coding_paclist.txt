@@ -12,7 +12,7 @@ npm
 prettier
 python-black
 python-isort
-rust
+rustup
 shfmt
 stylua
 texlive-bibtexextra

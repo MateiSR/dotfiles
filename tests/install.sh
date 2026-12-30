@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Runs the real install.sh with fake system commands. Sourced by run.sh.
 
-FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf sudo systemctl)
+FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf rustup sudo systemctl)
 
 fake_system() {
 	local name bin
@@ -67,6 +67,8 @@ install_full_run() {
 	grep "^noctalia config validate" "$LOG"
 	grep "^Hyprland --verify-config" "$LOG"
 	./install.sh
+	# Once, and before the makepkg that needs it.
+	[[ $(grep -Eo "^(rustup default stable|makepkg)" "$LOG" | paste -sd ,) == "rustup default stable,makepkg" ]]
 }
 
 install_dry_run_changes_nothing() {
@@ -74,7 +76,7 @@ install_dry_run_changes_nothing() {
 	snapshot > "$TMP/before"
 	./install.sh --dry-run --gpu nvidia --with-xorg --with-archiso --with-greeter
 	diff "$TMP/before" <(snapshot)
-	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -Q |curl )' "$LOG"
+	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -Q |curl |rustup default$)' "$LOG"
 }
 
 install_reports_all_problems_before_any_change() {

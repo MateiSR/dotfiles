@@ -153,6 +153,12 @@ run ./bootstrap.sh
 step "Official packages"
 run sudo pacman -Syu --needed "${official_packages[@]}"
 
+# rustup comes without a toolchain, and paru needs cargo to build.
+if ! rustup default >/dev/null 2>&1; then
+	step "Rust toolchain"
+	run rustup default stable
+fi
+
 step "AUR packages"
 if ! command -v paru >/dev/null; then
 	paru_dir=$HOME/.cache/paru/clone/paru

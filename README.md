@@ -29,12 +29,12 @@ cd ~/dotfiles
 The script first checks that every package name still exists, that the dotfiles
 can be linked and that the plugin checkouts are clean. If anything is wrong it
 lists all problems and stops before changing the system. It then links the
-dotfiles, installs the paclists, `paru`, the AUR packages and the Hyprland
-plugins, downloads the sound theme, and validates the Hyprland and Noctalia configs at
-the end.
+dotfiles, installs the paclists, the stable Rust toolchain if `rustup` has no default
+one, `paru`, the AUR packages and the Hyprland plugins, downloads the sound theme, and
+validates the Hyprland and Noctalia configs at the end.
 
-Two things to know about the paclists: `rust` conflicts with `rustup`, so swap the name
-if you use that, and Docker is installed but not started
+Two things to know about the paclists: `rustup` replaces the `rust` package, so answer
+yes if pacman asks to remove that, and Docker is installed but not started
 (`sudo systemctl enable --now docker.socket`).
 
 ## Update
