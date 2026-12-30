@@ -37,10 +37,6 @@ Two things to know about the paclists: `rust` conflicts with `rustup`, so swap t
 if you use that, and Docker is installed but not started
 (`sudo systemctl enable --now docker.socket`).
 
-`hyprpm` can only add a plugin from inside the Hyprland version that is
-installed. After a first install from a console, log in and run `install.sh`
-once more to get `csgo-vulkan-fix`.
-
 ## Update
 
 ```sh

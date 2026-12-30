@@ -106,10 +106,6 @@ update_checkout() {
 	fi
 }
 
-vulkan_fix_enabled() {
-	[[ $(hyprpm list 2>/dev/null) =~ Plugin\ csgo-vulkan-fix[^P]*true ]]
-}
-
 # False on a console, and after an update until the next login.
 session_is_current() {
 	[[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 1
@@ -175,16 +171,10 @@ update_checkout "$SOUND_REPO" "$SOUND_DIR" main
 run git -C "$SOUND_DIR" config status.showUntrackedFiles no
 run ln -sfn camera-shutter.ogg "$SOUND_DIR/stereo/screen-capture.oga"
 
-step "Hyprland plugin"
+step "Hyprland plugins"
 # hyprpm also exits 1 when an unrelated plugin fails to build or when the
-# running session is older than the installed Hyprland. The verification step
-# looks at the result instead.
+# running session is older than the installed Hyprland.
 run hyprpm update || true
-# hyprpm list asks for sudo when its state directory is missing.
-if $DRY_RUN || ! vulkan_fix_enabled; then
-	run hyprpm add https://github.com/hyprwm/hyprland-plugins || true
-	run hyprpm enable csgo-vulkan-fix || true
-fi
 
 step "split-monitor-workspaces"
 if [[ $(pacman -Q hyprland 2>/dev/null) =~ ([0-9]+\.[0-9]+)\. ]]; then
@@ -224,12 +214,6 @@ fi
 
 step "Done"
 warn_if_session_cannot_lock
-if ! $DRY_RUN && ! vulkan_fix_enabled; then
-	cat <<-'EOT'
-		csgo-vulkan-fix is not enabled. hyprpm can only add plugins while the installed
-		Hyprland version is running: log in to it and run ./install.sh again.
-	EOT
-fi
 if $WITH_GREETER; then
 	echo "No display manager was changed. To use the greeter from the next boot:"
 	current=$(basename -- "$(readlink /etc/systemd/system/display-manager.service)")

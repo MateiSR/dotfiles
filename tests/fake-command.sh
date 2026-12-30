@@ -28,11 +28,6 @@ case "$name $*" in
 		;;
 	"git -C "*" remote get-url origin") cat "$2/origin" ;;
 	makepkg*) ln -s "$0" "$(dirname -- "$0")/paru" ;;
-	"hyprpm list")
-		if grep -q "^hyprpm enable csgo-vulkan-fix" "$LOG"; then
-			printf '  │ Plugin csgo-vulkan-fix\n  └─ enabled: true\n'
-		fi
-		;;
 	"noctalia config validate "*) echo "${NOCTALIA_SAYS:-Config is valid}" ;;
 	"noctalia msg "*) exit 1 ;;
 	"sudo install "*|"sudo sed "*|"sudo cp "*)

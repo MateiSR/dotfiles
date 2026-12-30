@@ -1,9 +1,5 @@
 local machine = require("machine")
 
-if hl.plugin.csgo_vulkan_fix then
-	hl.plugin.csgo_vulkan_fix.vkfix_app({ app = "cs2", w = 1920, h = 1080 })
-end
-
 -- Hyprland --verify-config runs without an instance; install.sh sets DOTFILES_VERIFY_CONFIG
 -- to get the same from inside a running session.
 local instance = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
