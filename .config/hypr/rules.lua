@@ -106,3 +106,11 @@ hl.window_rule({
 	fullscreen_state = "0 0",
 	suppress_event = "fullscreen maximize fullscreenoutput",
 })
+
+-- Hyprland 0.57 offers HDR to every fullscreen window and Chromium follows it, so SDR video
+-- switched the monitor to HDR. This also blocks real HDR video in these browsers.
+hl.window_rule({
+	name = "chromium-no-auto-hdr",
+	match = { class = "^(vivaldi-stable|chromium|google-chrome|brave-browser|microsoft-edge)$" },
+	no_auto_hdr = true,
+})
