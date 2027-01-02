@@ -8,6 +8,8 @@ hl.config({
 	input = {
 		sensitivity = -0.2,
 		accel_profile = "flat",
+		repeat_delay = 300,
+		repeat_rate = 40,
 		-- Back to the window used before, not to whichever is next to it.
 		focus_on_close = 2,
 	},
@@ -62,6 +64,15 @@ hl.config({
 		focus_on_activate = true,
 		initial_workspace_tracking = false,
 		allow_session_lock_restore = true,
+	},
+
+	cursor = {
+		hide_on_key_press = true,
+	},
+
+	ecosystem = {
+		no_update_news = true,
+		no_donation_nag = true,
 	},
 
 	xwayland = {

@@ -98,6 +98,12 @@ hl.window_rule({
 	opacity = "1 0",
 })
 
+hl.window_rule({
+	name = "1password-not-shared",
+	match = { class = "^(1[Pp]assword|com\\.onepassword\\.OnePassword)$" },
+	no_screen_share = true,
+})
+
 -- A controller does not count as activity, so games keep the screen from locking themselves.
 hl.window_rule({
 	name = "cs2-tearing",
