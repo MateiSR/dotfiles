@@ -84,7 +84,7 @@ noctalia_commands_exist() {
 # Runs the commands of the Hyprland binds, its autostart and hypridle with nothing in
 # PATH. bash then only reports each program instead of starting it.
 started_programs_are_listed() {
-	local command other=(gdbus gsettings hyprctl loginctl systemctl xrandr)
+	local command other=(gdbus gsettings gtk-launch hyprctl loginctl systemctl xdg-settings xrandr)
 	./bootstrap.sh
 	{
 		lua tests/hyprland.lua

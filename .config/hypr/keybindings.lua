@@ -20,7 +20,7 @@ end
 bind(mod .. " + slash", "Search these keybinds", scripts .. "keybinds.sh")
 bind(mod .. " + Q", "Terminal", "kitty")
 bind(mod .. " + E", "Files", "nautilus")
-bind(mod .. " + Z", "Browser", "zen-browser")
+bind(mod .. " + B", "Browser", 'gtk-launch "$(xdg-settings get default-web-browser)"')
 bind(mod .. " + R", "Launcher", "vicinae toggle")
 bind(mod .. " + semicolon", "Emoji picker", "vicinae vicinae://launch/core/search-emojis")
 bind(mod .. " + SHIFT + V", "Clipboard history", "vicinae vicinae://launch/clipboard/history")
@@ -60,8 +60,8 @@ bind(
 bind(mod .. " + W", "Change wallpaper", "noctalia msg panel-toggle wallpaper")
 bind(mod .. " + I", "Keep the screen awake", "noctalia msg caffeine-toggle")
 bind("CTRL + ALT + Delete", "Lock, log out, power off", "noctalia msg panel-toggle session")
+bind(mod .. " + Escape", "Lock", "noctalia msg session lock")
 bind("XF86ScreenSaver", "Lock", "noctalia msg session lock")
-bind(mod .. " + M", "Quit Hyprland", hl.dsp.exit())
 
 local when_locked = { locked = true }
 local held_when_locked = { locked = true, repeating = true }
@@ -76,9 +76,9 @@ bind("XF86AudioNext", "Next track", "playerctl next", when_locked)
 bind("XF86AudioPrev", "Previous track", "playerctl previous", when_locked)
 
 bind(mod .. " + Tab", "Switch window", "noctalia msg window-switcher hold")
+bind("ALT + Tab", "Switch window on this monitor", "noctalia msg window-switcher hold output")
 bind(mod .. " + C", "Close window", hl.dsp.window.close())
 bind("ALT + F4", "Close window", hl.dsp.window.close())
-bind(mod .. " + P", "Pseudotile", hl.dsp.window.pseudo())
 bind(mod .. " + grave", "Fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 bind(mod .. " + V", "Float at 70% or tile", function()
@@ -111,10 +111,14 @@ bind(mod .. " + K", "Focus previous window", function()
 	hl.dispatch(is_master() and hl.dsp.layout("cycleprev") or hl.dsp.window.cycle_next({ next = false }))
 end)
 
-bind(mod .. " + SHIFT + H", "Narrower", hl.dsp.window.resize({ x = -100, y = 0, relative = true }))
-bind(mod .. " + SHIFT + J", "Taller", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
-bind(mod .. " + SHIFT + K", "Shorter", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
-bind(mod .. " + SHIFT + L", "Wider", hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
+bind(mod .. " + SHIFT + H", "Move window left", hl.dsp.window.move({ direction = "l" }))
+bind(mod .. " + SHIFT + J", "Move window down", hl.dsp.window.move({ direction = "d" }))
+bind(mod .. " + SHIFT + K", "Move window up", hl.dsp.window.move({ direction = "u" }))
+bind(mod .. " + SHIFT + L", "Move window right", hl.dsp.window.move({ direction = "r" }))
+bind(mod .. " + ALT + H", "Narrower", hl.dsp.window.resize({ x = -100, y = 0, relative = true }))
+bind(mod .. " + ALT + J", "Taller", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
+bind(mod .. " + ALT + K", "Shorter", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
+bind(mod .. " + ALT + L", "Wider", hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
 bind(mod .. " + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
 bind(mod .. " + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
 
@@ -181,21 +185,8 @@ bind(
 )
 
 if machine.primary and machine.secondary then
-	-- The connected monitors: the primary, the secondary, then any other.
-	local function monitors()
-		local rank, names = { [machine.primary] = 1, [machine.secondary] = 2 }, {}
-		for _, monitor in ipairs(hl.get_monitors()) do
-			table.insert(names, monitor.name)
-		end
-		table.sort(names, function(a, b)
-			local rank_a, rank_b = rank[a] or 3, rank[b] or 3
-			return rank_a < rank_b or rank_a == rank_b and a < b
-		end)
-		return names
-	end
-
-	-- Immersive mode keeps every monitor but the primary off until Alt+Tab focuses it. Its
-	-- state is a file, because a reload starts a new Lua state: "on" or "off", then the
+	-- Immersive mode keeps every monitor but the primary off until it gets the focus.
+	-- Its state is a file, because a reload starts a new Lua state: "on" or "off", then the
 	-- primary, whose bar has the button. The file exists only while there are other monitors.
 	local state = os.getenv("XDG_RUNTIME_DIR") .. "/immersive"
 	local function immersive()
@@ -212,10 +203,10 @@ if machine.primary and machine.secondary then
 
 	local function light_others(focused)
 		local on = immersive() == "on"
-		for _, name in ipairs(monitors()) do
-			if name ~= machine.primary then
-				local action = on and name ~= focused and "disable" or "enable"
-				hl.dispatch(hl.dsp.dpms({ action = action, monitor = name }))
+		for _, monitor in ipairs(hl.get_monitors()) do
+			if monitor.name ~= machine.primary then
+				local action = on and monitor.name ~= focused and "disable" or "enable"
+				hl.dispatch(hl.dsp.dpms({ action = action, monitor = monitor.name }))
 			end
 		end
 	end
@@ -235,8 +226,8 @@ if machine.primary and machine.secondary then
 	-- A monitor is still listed while it is being removed.
 	local function monitors_changed(removed)
 		local others = 0
-		for _, name in ipairs(monitors()) do
-			if name ~= machine.primary and name ~= removed then
+		for _, monitor in ipairs(hl.get_monitors()) do
+			if monitor.name ~= machine.primary and monitor.name ~= removed then
 				others = others + 1
 			end
 		end
@@ -254,16 +245,12 @@ if machine.primary and machine.secondary then
 		monitors_changed(monitor.name)
 	end)
 
-	bind("ALT + Tab", "Focus the next monitor", function()
-		local names, active = monitors(), hl.get_active_monitor().name
-		for i, name in ipairs(names) do
-			if name == active then
-				local next = names[i % #names + 1]
-				hl.dispatch(hl.dsp.focus({ monitor = next }))
-				light_others(next)
-			end
+	hl.on("monitor.focused", function(monitor)
+		if immersive() == "on" then
+			light_others(monitor.name)
 		end
 	end)
+
 	bind(mod .. " + SHIFT + I", "Keep the other monitors dark", immersive_toggle)
 end
 

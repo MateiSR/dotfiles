@@ -126,18 +126,19 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 
 | Key | Action |
 |---|---|
-| `Super` `Q` / `E` / `Z` / `R` | Terminal / files / browser / launcher |
+| `Super` `Q` / `E` / `B` / `R` | Terminal / files / default browser / launcher |
 | `Super` `Shift` `Space` | Search 1Password |
 | `Super` `C`, `V`, `` ` `` | Close, float, fullscreen |
-| `Super` `H` `J` `K` `L` | Move the focus; with `Shift`, resize |
-| `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. 6 to 10 exist only while in use |
+| `Super` `H` `J` `K` `L` | Move the focus, also to the other monitor; with `Shift`, move the window; with `Alt`, resize it |
+| `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. The current number goes back to the previous workspace. 6 to 10 exist only while in use |
 | `Super` `Space` | Switch between the master and dwindle layouts |
 | `Super` `X` | Pin the bar of the focused monitor, or let it hide |
-| `Alt` `Tab` | Focus the next monitor |
-| `Super` `Shift` `I` | Immersive mode: every monitor but the primary stays off until `Alt` `Tab` focuses it. Also a button in the primary's bar, next to caffeine |
+| `Alt` `Tab` / `Super` `Tab` | Switch between the windows of this monitor / of all monitors |
+| `Super` `Shift` `I` | Immersive mode: every monitor but the primary stays off until it gets the focus. Also a button in the primary's bar, next to caffeine |
 | `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text |
 | `Alt` `Print` / `Ctrl` `Print` | Screenshot the window / the monitor |
 | `Super` `Shift` `Print` | Start or stop recording the screen |
+| `Super` `Escape` | Lock |
 | `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
 
 ## Terminal

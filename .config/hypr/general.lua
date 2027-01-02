@@ -50,6 +50,8 @@ hl.config({
 		drag_threshold = 10,
 		-- The scratchpad closes when you switch workspace instead of following along.
 		hide_special_on_workspace_change = true,
+		-- The number of the current workspace goes back to the previous one on this monitor.
+		workspace_back_and_forth = 2,
 	},
 
 	misc = {

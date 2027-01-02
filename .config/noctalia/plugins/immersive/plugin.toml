@@ -4,7 +4,7 @@ version = "1.0.0"
 plugin_api = 63
 author = "matei"
 icon = "device-desktop-off"
-description = "Keep every monitor but the primary off until Alt+Tab focuses it."
+description = "Keep every monitor but the primary off until it gets the focus."
 
 [[widget]]
 id = "widget"
