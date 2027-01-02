@@ -1,6 +1,15 @@
 -- Show special workspaces at 80% of a 1080p screen.
 hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 102, right = 192, bottom = 102, left = 192 } })
 
+-- Gaps and borders set windows apart, so a lone tiled window gets neither.
+local lone = "w[tv1]s[false]"
+hl.workspace_rule({ workspace = lone, gaps_out = 0 })
+hl.window_rule({
+	name = "lone-window",
+	match = { float = false, workspace = lone },
+	border_size = 0,
+})
+
 -- Noctalia animates its own surfaces.
 hl.layer_rule({
 	name = "noctalia-no-anim",

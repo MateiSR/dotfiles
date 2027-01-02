@@ -13,9 +13,9 @@ hl.config({
 	},
 
 	general = {
-		-- gaps_in counts per window edge, so windows sit 8px apart, same as gaps_out.
-		gaps_in = 4,
-		gaps_out = 8,
+		-- gaps_in counts per window edge, so windows sit 4px apart, same as gaps_out.
+		gaps_in = 2,
+		gaps_out = 4,
 		border_size = 1,
 		resize_on_border = true,
 		snap = { enabled = true, respect_gaps = true },

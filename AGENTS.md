@@ -28,7 +28,8 @@ Run `tests/run.sh` before each commit. A check that would have caught a bug belo
   `pure_black_dark` on and off. Put text on `surface*` roles, not on `hover`, which is
   a strong color in many palettes.
 - The look is flat and quiet: hairline borders, square corners, one accent for focus and
-  toggles. No gradients, glow, blur, floating pills or decorative icons.
+  toggles. No gradients, glow, blur, floating pills or decorative icons. Gaps and borders
+  only separate windows, so a lone one has neither.
 - A Noctalia template must write to an untracked path. Its output and hooks follow
   symlinks, so a tracked path would change this repo at runtime.
 - Monitors, scaling, VRR, HDR and GPU settings belong in `machine.lua`, Noctalia settings
