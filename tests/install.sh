@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Runs the real install.sh with fake system commands. Sourced by run.sh.
 
-FAKED=(Hyprland curl git hyprctl hyprpm makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf rustup sudo systemctl)
+FAKED=(Hyprland curl git hyprctl makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf rustup sudo systemctl)
 
 fake_system() {
 	local name bin

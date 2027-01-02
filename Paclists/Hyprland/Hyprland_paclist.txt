@@ -10,7 +10,6 @@ grim
 hypridle
 hyprland
 hyprpicker
-hyprpm
 libnotify
 libxdg-basedir
 noctalia

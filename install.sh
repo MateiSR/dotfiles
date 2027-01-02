@@ -179,11 +179,6 @@ update_checkout "$SOUND_REPO" "$SOUND_DIR" main
 run git -C "$SOUND_DIR" config status.showUntrackedFiles no
 run ln -sfn camera-shutter.ogg "$SOUND_DIR/stereo/screen-capture.oga"
 
-step "Hyprland plugins"
-# hyprpm also exits 1 when an unrelated plugin fails to build or when the
-# running session is older than the installed Hyprland.
-run hyprpm update || true
-
 step "split-monitor-workspaces"
 if [[ $(pacman -Q hyprland 2>/dev/null) =~ ([0-9]+\.[0-9]+)\. ]]; then
 	split_branch=release/${BASH_REMATCH[1]}.x
