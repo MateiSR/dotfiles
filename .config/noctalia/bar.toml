@@ -38,25 +38,23 @@ empty_color = "outline_variant"
 
 [widget.cpu]
 visualization = "none"
-show_glyph = false
-custom_label = "CPU"
+glyph = "cpu"
 color = "on_surface_variant"
 
 [widget.ram]
 visualization = "none"
-show_glyph = false
-custom_label = "RAM"
+glyph = "stack-2"
 color = "on_surface_variant"
 
 [widget.vram]
 type = "sysmon"
 stat = "gpu_vram"
 visualization = "none"
-show_glyph = false
-custom_label = "VRAM"
+glyph = "cube"
 color = "on_surface_variant"
 
 [widget.active_window]
+display = "text_only"
 max_length = 480
 
 [widget.privacy]
