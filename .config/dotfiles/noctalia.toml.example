@@ -16,29 +16,56 @@
 # source = "custom"
 # custom_palette = "oled"
 
-# A lock screen with only a clock and the password. Positions are the centers, in
-# logical pixels: these fit 1920x1080. Repeat the three tables for each monitor.
+# The clock, the date, the password with the session buttons, and the music while it plays.
+# Positions are the centers, in logical pixels: these fit 1920x1080. Repeat the widget
+# tables for each monitor.
 #
 # [lockscreen_widgets]
 # enabled = true
+#
+# [lockscreen_widgets.widget."clock@DP-1"]
+# type = "clock"
+# output = "DP-1"
+# cx = 960.0
+# cy = 400.0
+# box_width = 400.0
+# box_height = 140.0
+#
+# [lockscreen_widgets.widget."clock@DP-1".settings]
+# format = "{:%H:%M}"
+#
+# [lockscreen_widgets.widget."date@DP-1"]
+# type = "clock"
+# output = "DP-1"
+# cx = 960.0
+# cy = 482.0
+# box_width = 400.0
+# box_height = 40.0
+#
+# [lockscreen_widgets.widget."date@DP-1".settings]
+# format = "{:%A, %-d %B}"
+# color = "on_surface_variant"
 #
 # [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
 # type = "login_box"
 # output = "DP-1"
 # cx = 960.0
 # cy = 600.0
+# box_width = 720.0
+# box_height = 128.0
 #
 # [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
-# layout = "compact"
+# show_media = false
+# show_weather = false
 # show_unlock_hint = false
 #
-# [lockscreen_widgets.widget."clock@DP-1"]
-# type = "clock"
+# [lockscreen_widgets.widget."media@DP-1"]
+# type = "media_player"
 # output = "DP-1"
 # cx = 960.0
-# cy = 420.0
+# cy = 760.0
 # box_width = 400.0
-# box_height = 140.0
+# box_height = 130.0
 #
-# [lockscreen_widgets.widget."clock@DP-1".settings]
-# format = "{:%H:%M}"
+# [lockscreen_widgets.widget."media@DP-1".settings]
+# hide_when_no_media = true
