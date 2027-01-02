@@ -7,6 +7,10 @@ scheme = "Synced"
 hide_logo = true
 scheme_selector_position = "hidden"
 
+[clock]
+date_format = "{:%A, %-d %B}"
+time_font_size = 72
+
 [idle]
 timeout = 300
 
