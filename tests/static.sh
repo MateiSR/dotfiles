@@ -199,7 +199,8 @@ zellij_config_loads() {
 check "shell syntax" "" shell_syntax
 check "shellcheck" "shellcheck" shell_lint
 check "fish syntax" "fish" fish_syntax
-check "fish starts without errors" "fish starship zoxide" fish_starts_quietly
+sourced=$(sed -nE 's/^ *(\w+) .*\| source$/\1/p' .config/fish/config.fish | xargs)
+check "fish starts without errors" "fish $sourced" fish_starts_quietly
 check "starship config loads" "starship" starship_config_loads
 check "kitty config loads" "kitty" kitty_config_loads
 check "zellij config and layout load" "zellij" zellij_config_loads

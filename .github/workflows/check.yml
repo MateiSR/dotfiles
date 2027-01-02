@@ -19,7 +19,7 @@ jobs:
       - name: Install what the tests use
         run: |
           printf '[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
-          pacman -Syu --noconfirm --needed adwaita-icon-theme diffutils fish gsettings-desktop-schemas hyprland jq kitty lua noctalia python shellcheck starship stow sudo zellij zoxide
+          pacman -Syu --noconfirm --needed adwaita-icon-theme diffutils fish fzf gsettings-desktop-schemas hyprland jq kitty lua noctalia python shellcheck starship stow sudo zellij zoxide
       - name: Run the tests as a normal user
         run: |
           useradd --create-home tester
