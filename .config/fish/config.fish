@@ -3,6 +3,8 @@ set -gx EDITOR /usr/bin/nvim
 set -gx MANPAGER 'nvim +Man!'
 set -gx BAT_THEME ansi
 set -gx FZF_DEFAULT_OPTS '--color=base16,bg+:0,gutter:0,pointer:111,marker:111,hl:111,hl+:111'
+# Gray permissions, sizes, owners and dates, so that the names stand out.
+set -gx EZA_COLORS (string join : {ur,uw,ux,ue,gr,gw,gx,tr,tw,tx,su,sf,xa,sn,sb,uu,un,gu,gn,da,lp}=90)
 fish_add_path --path --move ~/.local/bin ~/.bun/bin
 set -g fish_greeting
 set -g fish_key_bindings fish_vi_key_bindings
