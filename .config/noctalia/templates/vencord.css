@@ -45,7 +45,7 @@ body {
 	--red-{{step}}: {{colors.terminal_normal_red.default.hex}};
 	--green-{{step}}: {{colors.terminal_normal_green.default.hex}};
 	--blue-{{step}}: {{colors.terminal_normal_blue.default.hex}};
-	--yellow-{{step}}: {{colors.terminal_normal_yellow.default.hex}};
+	--yellow-{{step}}: {{colors.yellow_source.default.hex}};
 	--purple-{{step}}: {{colors.terminal_normal_magenta.default.hex}};
 <* endfor *>
 }

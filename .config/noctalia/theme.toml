@@ -8,9 +8,14 @@ terminal_colors = "standard"
 enable_community_templates = false
 builtin_ids = ["gtk3", "gtk4", "kcolorscheme"]
 
-# The palette format has no orange; templates read colors.orange_source.
+# The palette format has no orange, and its yellow turns olive with most wallpapers.
+# Templates read colors.orange_source and colors.yellow_source instead.
 [theme.templates.custom_colors.orange]
 color = "#DB9565"
+blend = false
+
+[theme.templates.custom_colors.yellow]
+color = "#D9B26A"
 blend = false
 
 # The file dialog of most apps is a service that reads the GTK colors only when it starts.

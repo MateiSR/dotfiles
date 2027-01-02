@@ -14,7 +14,7 @@
     "accent_hover": "{{colors.primary.default.hex | lighten: 6}}",
     "on_accent": "{{colors.on_primary.default.hex}}",
     "danger": "{{colors.terminal_normal_red.default.hex}}",
-    "warning": "{{colors.terminal_normal_yellow.default.hex}}",
+    "warning": "{{colors.yellow_source.default.hex}}",
     "overlay": "{{colors.surface_container_low.default.hex}}",
     "shadow": "#00000000"
   }

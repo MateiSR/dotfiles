@@ -14,7 +14,7 @@ border = "{{colors.outline_variant.default.hex}}"
 [colors.accents]
 red = "{{colors.terminal_normal_red.default.hex}}"
 orange = "{{colors.orange_source.default.hex}}"
-yellow = "{{colors.terminal_normal_yellow.default.hex}}"
+yellow = "{{colors.yellow_source.default.hex}}"
 green = "{{colors.terminal_normal_green.default.hex}}"
 cyan = "{{colors.terminal_normal_cyan.default.hex}}"
 blue = "{{colors.terminal_normal_blue.default.hex}}"

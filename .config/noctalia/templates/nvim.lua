@@ -10,7 +10,7 @@ return {
 	accent = "{{colors.primary.default.hex}}",
 	red = "{{colors.terminal_normal_red.default.hex}}",
 	green = "{{colors.terminal_normal_green.default.hex}}",
-	yellow = "{{colors.terminal_normal_yellow.default.hex}}",
+	yellow = "{{colors.yellow_source.default.hex}}",
 	magenta = "{{colors.terminal_normal_magenta.default.hex}}",
 	cyan = "{{colors.terminal_normal_cyan.default.hex}}",
 	diff_add = "{{colors.terminal_normal_green.default.hex | set_saturation: 35 | set_lightness: 13}}",
