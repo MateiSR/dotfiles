@@ -6,3 +6,10 @@ default = "Hyprland"
 scheme = "Synced"
 hide_logo = true
 scheme_selector_position = "hidden"
+
+[idle]
+timeout = 300
+
+[cursor]
+theme = "Bibata-Modern-Ice"
+size = 22
