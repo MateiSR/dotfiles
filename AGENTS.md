@@ -24,6 +24,8 @@ Run `tests/run.sh` before each commit. A check that would have caught a bug belo
   color into a config. Terminal programs use the 16 ANSI colors, plus 16 for the
   background and 111 for the accent. Neovim, Hyprland and graphical apps get a template
   in `.config/noctalia/templates`.
+- The default fonts come from `.config/fontconfig`. Name a font in an app's config only if
+  the app ignores them.
 - Pure black is a choice per machine, so a change has to look right with
   `pure_black_dark` on and off. Put text on `surface*` roles, not on `hover`, which is
   a strong color in many palettes.

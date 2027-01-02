@@ -114,7 +114,8 @@ Changes made in the Noctalia settings window go to
 repo. Move a setting you want to keep into `.config/noctalia` and delete it there.
 `Super` `X` saves its choice in the same file on purpose, so it survives a restart.
 
-The fonts are Inter and JetBrainsMono Nerd Font. The sounds are
+The fonts are Inter and JetBrainsMono Nerd Font. Apps that do not choose a font get them
+from `.config/fontconfig/conf.d/50-default-fonts.conf`. The sounds are
 [Modern Minimal UI Sounds](https://github.com/cadecomposer/modern-minimal-ui-sounds),
 which `install.sh` downloads to `~/.local/share/sounds`.
 
