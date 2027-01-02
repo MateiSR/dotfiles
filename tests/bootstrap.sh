@@ -41,6 +41,21 @@ bootstrap_links_repo() {
 	[[ -f $HOME/.config/dotfiles/scripts/gs_zipline_conf.sh ]]
 }
 
+# Flatpak apps cannot follow a link into the repo. Older versions linked this file.
+bootstrap_copies_the_gtk4_css() {
+	new_home
+	mkdir -p "$HOME/.config/gtk-4.0"
+	ln -s "$REPO/.config/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+	./bootstrap.sh
+	[[ ! -L $HOME/.config/gtk-4.0/gtk.css ]]
+	cmp .config/gtk-4.0/gtk.css "$HOME/.config/gtk-4.0/gtk.css"
+	[[ ! -e $HOME/.local/state/dotfiles/backup/.config/gtk-4.0 ]]
+	put .config/gtk-4.0/gtk.css mine
+	./bootstrap.sh
+	cmp .config/gtk-4.0/gtk.css "$HOME/.config/gtk-4.0/gtk.css"
+	[[ $(< "$HOME/.local/state/dotfiles/backup/.config/gtk-4.0/gtk.css") == mine ]]
+}
+
 # Where the README clones to.
 bootstrap_links_repo_inside_home() {
 	new_home
@@ -134,6 +149,7 @@ bootstrap_dry_run_changes_nothing() {
 }
 
 check "bootstrap links the repo and copies the examples" "stow diff" bootstrap_links_repo
+check "bootstrap copies the GTK 4 CSS for Flatpak apps" "stow diff" bootstrap_copies_the_gtk4_css
 check "bootstrap links a repo in the home directory" "stow diff" bootstrap_links_repo_inside_home
 check "bootstrap a second time changes nothing" "stow diff" bootstrap_is_repeatable
 check "bootstrap removes links to deleted files only" "stow diff" bootstrap_prunes_stale_links

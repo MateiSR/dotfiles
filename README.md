@@ -92,8 +92,10 @@ settings: VRR for fullscreen only, 10-bit color, HDR and grayscale text.
 
 Noctalia makes the colors from the wallpaper. Choose another one with `Super` `W`, and
 the bar, window borders, kitty, Neovim, zellij, GTK, Qt and KDE apps, btop, Zathura, Zed, Vicinae,
-Vivaldi, Zen, Discord and Spotifast follow. The browsers and open GTK windows need a
-restart to pick it up. The official Spotify client follows through Spicetify, after
+Vivaldi, Zen, Discord and Spotifast follow. The browsers and open GTK windows, also those
+from Flatpak, need a restart to pick it up. Telegram follows at once after you choose
+`~/.config/telegram-desktop/noctalia.tdesktop-theme` in it, under Settings → Chat Settings →
+Choose from file. The official Spotify client follows through Spicetify, after
 `spicetify config current_theme noctalia color_scheme noctalia` and, for each new palette,
 `spicetify apply`. Folder icons change at once: `folder-icons.sh` recolors the ones of Adwaita.
 An open file dialog closes when the colors change.

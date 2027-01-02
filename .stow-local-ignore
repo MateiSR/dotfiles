@@ -1,6 +1,8 @@
 # Only these are linked. Everything else at the root belongs to the repo itself.
 ^/(?!\.config(/|$)|\.gitconfig$).+
 .+~
+# Copied by bootstrap.sh.
+^/\.config/gtk-4\.0/gtk\.css$
 # Machine-local files, in case they exist in the repo.
 ^/\.config/dotfiles/machine\.lua$
 ^/\.config/noctalia/zz-machine\.toml$

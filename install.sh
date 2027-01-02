@@ -181,6 +181,10 @@ run paru -S --needed paru "${aur_packages[@]}"
 step "1Password"
 run sudo install -C -D -m644 --backup=numbered system/1password/custom_allowed_browsers /etc/1password/custom_allowed_browsers
 
+step "Flatpak"
+# GTK 4 apps read the wallpaper colors from this folder.
+run flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
+
 step "Sound theme"
 update_checkout "$SOUND_REPO" "$SOUND_DIR" main
 # The theme's own screen-capture.ogg links to a path on its author's machine. This one is

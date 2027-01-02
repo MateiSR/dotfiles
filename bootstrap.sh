@@ -49,6 +49,12 @@ for file in "${MATUGEN_OUTPUTS[@]}"; do
 	fi
 done
 
+# A copy, not a link: Flatpak shows the folder to its apps at a path where the link is broken.
+GTK4_CSS=.config/gtk-4.0/gtk.css
+if [[ -e $HOME/$GTK4_CSS ]] && ! cmp -s -- "$ROOT/$GTK4_CSS" "$HOME/$GTK4_CSS"; then
+	to_move+=("$GTK4_CSS")
+fi
+
 # Files that are about to move do not count as conflicts.
 simulate() {
 	"${STOW[@]}" --simulate "${to_move[@]/#/--ignore=}" "$@" . 2>&1
@@ -76,6 +82,7 @@ for file in "${to_move[@]}"; do
 done
 
 "${STOW[@]}" -v .
+install -C -D -m644 -- "$ROOT/$GTK4_CSS" "$HOME/$GTK4_CSS"
 
 # Stow only looks at what the repo contains now, so links to files that were
 # deleted from the repo stay behind, dangling.
