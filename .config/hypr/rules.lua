@@ -98,16 +98,19 @@ hl.window_rule({
 	opacity = "1 0",
 })
 
+-- A controller does not count as activity, so games keep the screen from locking themselves.
 hl.window_rule({
 	name = "cs2-tearing",
 	match = { class = "^(cs2)$" },
 	immediate = true,
+	idle_inhibit = "fullscreen",
 })
 
 hl.window_rule({
 	name = "steam-games-fullscreen",
 	match = { class = "^(steam_app_.*)$" },
 	fullscreen = true,
+	idle_inhibit = "fullscreen",
 })
 
 hl.window_rule({
