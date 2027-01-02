@@ -214,6 +214,8 @@ elif ! grep -qx multilib <<<"$(pacman-conf --repo-list)"; then
 	skip "package names resolve" "multilib is not enabled"
 elif ((EUID == 0)); then
 	skip "package names resolve" "install.sh does not run as root"
+elif ! curl -fsS --globoff --max-time 10 "https://aur.archlinux.org/rpc/v5/info?arg[]=paru" >/dev/null 2>&1; then
+	skip "package names resolve" "the AUR does not answer"
 else
 	check "package names resolve" "" package_names_resolve
 fi

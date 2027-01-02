@@ -70,8 +70,10 @@ check_packages() {
 	if ! grep -qx multilib <<<"$(pacman-conf --repo-list)"; then
 		problems+=("enable [multilib] in /etc/pacman.conf: the lists contain lib32 packages")
 	fi
-	if ! output=$(pacman -Sp "${official_packages[@]}" 2>&1 >/dev/null </dev/null); then
-		problems+=("pacman cannot resolve the package lists (if the databases are old, run sudo pacman -Syu first):
+	# -dd checks only the names. Without it, pacman simulates installing the lists without
+	# upgrading the rest, which fails whenever an installed package is outdated.
+	if ! output=$(pacman -Sp -dd "${official_packages[@]}" 2>&1 >/dev/null </dev/null); then
+		problems+=("pacman does not find every package (if the databases are old, run sudo pacman -Syu first):
 $output")
 	fi
 	if output=$(curl -fsS --globoff "https://aur.archlinux.org/rpc/v5/info?$(printf 'arg[]=%s&' "${aur_packages[@]}")" 2>&1); then

@@ -10,11 +10,16 @@ case "$name $*" in
 	"pacman-conf --repo-list")
 		printf '%s\n' "${REPOS:-core extra multilib}" | tr ' ' '\n'
 		;;
-	"pacman -Sp "*)
+	"pacman -Sp -dd "*)
 		if [[ " $* " == *" ${MISSING:-none} "* ]]; then
 			echo "error: target not found: $MISSING" >&2
 			exit 1
 		fi
+		;;
+	# What the real one says on a system with pending upgrades.
+	"pacman -Sp "*)
+		echo "error: failed to prepare transaction (could not satisfy dependencies)" >&2
+		exit 1
 		;;
 	"pacman -Q hyprland") echo "hyprland 0.57.2-5" ;;
 	"pacman -Q "*) exit 1 ;;
