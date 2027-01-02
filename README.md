@@ -125,9 +125,9 @@ An open file dialog closes when the colors change.
   and `rules.lua` in `.config/hypr`).
 
 Terminal programs use the 16 terminal colors, where red, green and yellow keep their hue
-with any wallpaper. The other apps get a file rendered from
-`.config/noctalia/templates`, registered in `theme.toml`. The files appear when Noctalia
-starts for the first time.
+with any wallpaper. Where a gray wallpaper makes the accent white, they use their blue
+instead. The other apps get a file rendered from `.config/noctalia/templates`, registered
+in `theme.toml`. The files appear when Noctalia starts for the first time.
 
 Changes made in the Noctalia settings window go to
 `~/.local/state/noctalia/settings.toml` and silently override the files in this

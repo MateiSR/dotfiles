@@ -157,6 +157,23 @@ templates_render() {
 	lua_syntax
 }
 
+# accent_is_blue WALLPAPER SCHEME: whether the accent in the terminal is its own blue
+accent_is_blue() {
+	local out blue
+	out=$(mktemp -d -p "$TMP")
+	template_config "$out" > "$TMP/templates.toml"
+	noctalia theme ".config/dotfiles/wallpapers/$1" --scheme "$2" --terminal-colors standard --config "$TMP/templates.toml"
+	blue=$(sed -n 's/^color4 //p' "$out/kitty.conf")
+	grep -qx "color111 $blue" "$out/kitty.conf" &&
+		grep -qF "accent = \"$blue\"" "$out/nvim.lua" &&
+		grep -qxF "theme[hi_fg]=\"$blue\"" "$out/btop.theme"
+}
+
+terminal_accent_has_color() {
+	accent_is_blue torii-moonlight.png m3-monochrome
+	! accent_is_blue eva-berserk.jpg m3-tonal-spot
+}
+
 # Telegram skips a color whose name is not defined further up, and only writes that to its log.
 telegram_theme_is_complete() {
 	local theme
@@ -257,6 +274,7 @@ check "noctalia templates render from a wallpaper" "noctalia python3 jq luac dif
 	templates_render .config/dotfiles/wallpapers/er-1.jpeg --terminal-colors standard
 check "noctalia templates render from the oled palette" "noctalia python3 jq luac diff" \
 	templates_render --theme-json .config/noctalia/palettes/oled.json
+check "the terminal accent has color with a gray wallpaper" "noctalia python3" terminal_accent_has_color
 check "boot menu theme is complete" "magick grub-mkfont fc-query" boot_menu_is_complete
 check "telegram theme is complete" "noctalia bsdtar" \
 	telegram_theme_is_complete .config/dotfiles/wallpapers/er-1.jpeg
