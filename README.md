@@ -33,6 +33,11 @@ dotfiles, installs the paclists, the stable Rust toolchain if `rustup` has no de
 one, `paru`, the AUR packages and the Hyprland plugins, downloads the sound theme, and
 validates the Hyprland and Noctalia configs at the end.
 
+Files in `$HOME` that are in the way move to `~/.local/state/dotfiles/backup`. Links and
+directories in the way stop the script before it changes anything. `--gpu nvidia` keeps
+an installed prebuilt module, such as the one of CachyOS, and otherwise installs
+`nvidia-open-dkms` with the headers of every installed kernel.
+
 Two things to know about the paclists: `rustup` replaces the `rust` package, so answer
 yes if pacman asks to remove that, and Docker is installed but not started
 (`sudo systemctl enable --now docker.socket`).
@@ -102,11 +107,12 @@ An open file dialog closes when the colors change.
   Noctalia, such as Catppuccin or Nord.
 - **Another character:** `wallpaper_scheme` in `theme.toml` decides how strong the colors
   are. `noctalia theme IMAGE --scheme NAME` prints the result without changing anything.
+  Wallpapers without any color use `m3-monochrome`, set per file in `shell.toml`.
 - **Windows:** corners and gray borders in the style of macOS, 4px apart. The grays come
   from the wallpaper too. A lone window fills the screen without a border (`general.lua`
   and `rules.lua` in `.config/hypr`).
 
-Terminal programs use the 16 terminal colors, where red and green stay red and green
+Terminal programs use the 16 terminal colors, where red, green and yellow keep their hue
 with any wallpaper. The other apps get a file rendered from
 `.config/noctalia/templates`, registered in `theme.toml`. The files appear when Noctalia
 starts for the first time.
@@ -115,6 +121,8 @@ Changes made in the Noctalia settings window go to
 `~/.local/state/noctalia/settings.toml` and silently override the files in this
 repo. Move a setting you want to keep into `.config/noctalia` and delete it there.
 `Super` `X` saves its choice in the same file on purpose, so it survives a restart.
+
+Night light runs from 21:30 to 09:00, set under `[location]` in `shell.toml`.
 
 The fonts are Inter and JetBrainsMono Nerd Font. Apps that do not choose a font get them
 from `.config/fontconfig/conf.d/50-default-fonts.conf`. The sounds are
@@ -130,6 +138,8 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 |---|---|
 | `Super` `Q` / `E` / `B` / `R` | Terminal / files / default browser / launcher |
 | `Super` `Shift` `Space` | Search 1Password |
+| `Super` `D` | Dictate in any language, and again to paste the text. Runs locally, once the model is downloaded in the Dictation settings of Vicinae |
+| `Super` `Shift` `V` | Clipboard history, which goes back one month |
 | `Super` `C`, `V`, `` ` `` | Close, float, fullscreen |
 | `Super` `H` `J` `K` `L` | Move the focus, also to the other monitor; with `Shift`, move the window; with `Alt`, resize it |
 | `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. The current number goes back to the previous workspace. 6 to 10 exist only while in use |
@@ -141,7 +151,7 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 | `Alt` `Print` / `Ctrl` `Print` | Screenshot the window / the monitor |
 | `Super` `Shift` `Print` | Start or stop recording the screen |
 | `Super` `Escape` | Lock |
-| `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot, `H` hibernate |
+| `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot |
 
 ## Terminal
 
@@ -159,6 +169,9 @@ All of them use the terminal colors.
   `C` copies the output of the last command.
 - zellij saves its sessions. `zellij ls` also lists the ended ones, and
   `zellij attach NAME` restores one.
+
+- LaTeX runs without `-shell-escape`. A project that needs it, for `minted` for example,
+  has to ask for it in its `.latexmkrc`: `set_tex_cmds('-shell-escape %O %S');`
 
 ## 1Password
 
@@ -224,7 +237,7 @@ This works as long as the old packages and themes below are still installed. It 
 not remove the new packages or undo the system upgrade.
 
 `bootstrap.sh` moves the files Matugen generated to
-`~/.local/state/dotfiles/matugen-backup` and removes the links of the old programs.
+`~/.local/state/dotfiles/backup` and removes the links of the old programs.
 All notifications now close after 6 seconds, critical ones too, and the bar shows
 window titles instead of app names, VRAM only in percent, and workspaces without
 numbers. The volume, network, Bluetooth and Luminance windows float, and Luminance is
@@ -272,3 +285,8 @@ at both, then restart Claude Code. It ignores the `env` line in a project's
 "env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/dotfiles/claude/agent-statusline" },
 "statusLine": { "type": "command", "command": "~/.config/dotfiles/claude/statusline.sh", "refreshInterval": 5 }
 ```
+
+## License
+
+[MIT](LICENSE), except for the wallpapers, which belong to the artists in
+[CREDITS.md](.config/dotfiles/wallpapers/CREDITS.md).
