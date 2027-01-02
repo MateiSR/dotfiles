@@ -2,4 +2,4 @@ vim.pack.add({
 	"https://github.com/kdheepak/lazygit.nvim",
 })
 
-vim.keymap.set("n", "<leader>gg", "<cmd>LazyGit<cr>", { desc = "Git" })
+vim.keymap.set("n", "<leader>G", "<cmd>LazyGit<cr>", { desc = "Git" })
