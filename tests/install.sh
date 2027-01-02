@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Runs the real install.sh with fake system commands. Sourced by run.sh.
 
-FAKED=(Hyprland curl flatpak git hyprctl hyprpm makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf rustup sudo systemctl)
+FAKED=(Hyprland curl fc-query flatpak git grub-mkfont hyprctl hyprpm magick makepkg noctalia noctalia-greeter noctalia-greeter-apply-appearance pacman pacman-conf rustup sudo systemctl)
 
 fake_system() {
 	local name bin
@@ -20,7 +20,8 @@ fake_system() {
 	}
 	export -f command
 	: > "$LOG"
-	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d" "$HOME/fake-lib/noctalia-greeter"
+	mkdir -p "$HOME/fake-etc/greetd" "$HOME/fake-etc/pam.d" "$HOME/fake-lib/noctalia-greeter" "$HOME/fake-boot/grub"
+	echo stock > "$HOME/fake-boot/grub/grub.cfg"
 	echo stock > "$HOME/fake-etc/greetd/config.toml"
 	echo stock > "$HOME/fake-lib/noctalia-greeter/greeter.toml"
 	echo "auth include system-local-login" > "$HOME/fake-etc/pam.d/greetd"
@@ -51,6 +52,7 @@ install_uses_the_lists_of_each_option() {
 	installs "--with-xorg" Xorg
 	installs "--with-archiso" ArchISO
 	installs "--with-greeter" Greeter
+	installs "--with-grub-theme" Grub
 	installs "--gpu amd --with-xorg --with-greeter" Drivers_common Drivers_amd Xorg Greeter
 }
 
@@ -93,7 +95,7 @@ install_full_run() {
 install_dry_run_changes_nothing() {
 	fake_system
 	snapshot > "$TMP/before"
-	./install.sh --dry-run --gpu nvidia --with-xorg --with-archiso --with-greeter
+	./install.sh --dry-run --gpu nvidia --with-xorg --with-archiso --with-greeter --with-grub-theme
 	diff "$TMP/before" <(snapshot)
 	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -[QT]|curl |rustup default$)' "$LOG"
 }
@@ -141,6 +143,21 @@ install_greeter_twice() {
 	absent systemctl "$LOG"
 }
 
+install_grub_theme_twice() {
+	local boot
+	fake_system
+	boot=$HOME/fake-boot/grub
+	./install.sh --with-grub-theme
+	touch "$boot/themes/dotfiles/stale.png"
+	echo generated > "$boot/grub.cfg"
+	./install.sh --with-grub-theme
+	[[ -f $boot/themes/dotfiles/theme.txt && ! -e $boot/themes/dotfiles/stale.png ]]
+	[[ $(< "$boot/grub.cfg.orig") == stock ]]
+	cmp system/grub/dotfiles.cfg "$HOME/fake-etc/default/grub.d/dotfiles.cfg"
+	[[ $(grep -cFx "sudo grub-mkconfig -o /boot/grub/grub.cfg" "$LOG") == 2 ]]
+	absent grub-install "$LOG"
+}
+
 if ((EUID == 0)); then
 	skip "install.sh" "it does not run as root"
 else
@@ -152,4 +169,5 @@ else
 	check "install fails on a Noctalia config warning" "stow diff" install_rejects_bad_config
 	check "install warns about a session that cannot lock" "stow diff jq" install_warns_about_a_session_without_lock
 	check "install --with-greeter is repeatable and enables nothing" "stow diff" install_greeter_twice
+	check "install --with-grub-theme is repeatable" "stow diff" install_grub_theme_twice
 fi

@@ -27,6 +27,7 @@ cd ~/dotfiles
 | `--with-xorg` | Add the Xorg paclist |
 | `--with-archiso` | Add the paclist of the Arch live image |
 | `--with-greeter` | Install and configure greetd with the Noctalia greeter |
+| `--with-grub-theme` | Install the boot menu theme, if the system boots with GRUB |
 | `--dry-run` | Run the checks and print every action, change nothing |
 
 The script first checks that every package name still exists, that the dotfiles
@@ -71,6 +72,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `Paclists/Hyprland` | One package per line, sorted; one list per topic |
 | `system/1password` | The extra browsers that 1Password may unlock, which `install.sh` copies to `/etc/1password` |
 | `system/greetd` | The greetd and greeter configs that `--with-greeter` installs |
+| `system/grub` | The boot menu theme and settings that `--with-grub-theme` installs |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
 | `extras/zen` | Manual setup of the Zen theme |
 | `extras/screenshots` | The pictures above |
@@ -212,6 +214,18 @@ but only if Noctalia started after the greeter was installed.
 The greeter starts Hyprland by default. Its settings are in
 `system/greetd/greeter.toml`; the first version found is kept as
 `/var/lib/noctalia-greeter/greeter.toml.orig`.
+
+## Boot menu
+
+`./install.sh --with-grub-theme` gives GRUB a black menu with the countdown where the lock
+screen has its clock. It is drawn for the largest connected monitor and centered, so it
+fits other resolutions too. The colors are fixed, as `/boot` belongs to root. The settings
+are in `/etc/default/grub.d/dotfiles.cfg`; `/etc/default/grub` stays as it is. To go back:
+
+```sh
+sudo rm -r /etc/default/grub.d/dotfiles.cfg /boot/grub/themes/dotfiles
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+```
 
 ## Coming from the Ironbar and Matugen setup
 

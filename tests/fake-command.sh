@@ -37,8 +37,11 @@ case "$name $*" in
 	"rustup default stable") mkdir "$HOME/.rustup" ;;
 	"noctalia config validate "*) echo "${NOCTALIA_SAYS:-Config is valid}" ;;
 	"noctalia msg "*) exit 1 ;;
-	"sudo install "*|"sudo sed "*|"sudo cp "*)
+	"magick "*) file=${*: -1}; touch "${file#PNG32:}" ;;
+	"fc-query "*) echo "14 Bold" ;;
+	"sudo install "*|"sudo sed "*|"sudo cp "*|"sudo rm "*)
 		set -- "${@//\/etc\//$HOME/fake-etc/}"
+		set -- "${@//\/boot\//$HOME/fake-boot/}"
 		"${@//\/var\/lib\//$HOME/fake-lib/}"
 		;;
 esac

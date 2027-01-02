@@ -17,6 +17,7 @@ Usage: ./install.sh [options]
   --with-xorg             Include the optional Xorg paclist
   --with-archiso          Include the optional ArchISO paclist
   --with-greeter          Install and configure greetd with the Noctalia greeter
+  --with-grub-theme       Install the boot menu theme, if this system boots with GRUB
   --dry-run               Run the checks and print the actions without changing anything
   -h, --help              Show this help
 EOT
@@ -41,6 +42,7 @@ run() {
 lists=(Apps Coding Fonts Hyprland MMedia Net Print)
 DRY_RUN=false
 WITH_GREETER=false
+WITH_GRUB_THEME=false
 while (($#)); do
 	case $1 in
 		--gpu)
@@ -53,6 +55,7 @@ while (($#)); do
 		--with-xorg) lists+=(Xorg) ;;
 		--with-archiso) lists+=(ArchISO) ;;
 		--with-greeter) lists+=(Greeter); WITH_GREETER=true ;;
+		--with-grub-theme) lists+=(Grub); WITH_GRUB_THEME=true ;;
 		--dry-run) DRY_RUN=true ;;
 		-h|--help) usage; exit 0 ;;
 		*) die "unknown option: $1" ;;
@@ -221,6 +224,21 @@ if $WITH_GREETER; then
 	run sudo install -m644 system/greetd/greeter.toml "$greeter_toml"
 	# Without this, every automatic sync would ask for a password.
 	run sudo noctalia-greeter passwordless-sync enable "$(id -un)"
+fi
+
+if $WITH_GRUB_THEME; then
+	step "Boot menu"
+	# Copies, because GRUB reads them before the home directory is mounted.
+	theme=$(mktemp -d)
+	trap 'rm -r "$theme"' EXIT
+	run system/grub/theme.sh "$theme"
+	run sudo install -d /boot/grub/themes
+	run sudo rm -rf /boot/grub/themes/dotfiles
+	run sudo cp -r --no-preserve=all "$theme" /boot/grub/themes/dotfiles
+	run sudo install -D -m644 system/grub/dotfiles.cfg /etc/default/grub.d/dotfiles.cfg
+	run sudo cp --update=none /boot/grub/grub.cfg /boot/grub/grub.cfg.orig
+	# It checks the new menu and keeps the old one if there is an error.
+	run sudo grub-mkconfig -o /boot/grub/grub.cfg
 fi
 
 if ! $DRY_RUN; then

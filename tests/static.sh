@@ -55,7 +55,7 @@ paclists_do_not_overlap() {
 package_names_resolve() {
 	local gpu
 	for gpu in amd intel nvidia; do
-		./install.sh --dry-run --gpu "$gpu" --with-xorg --with-archiso --with-greeter
+		./install.sh --dry-run --gpu "$gpu" --with-xorg --with-archiso --with-greeter --with-grub-theme
 	done
 }
 
@@ -172,6 +172,22 @@ telegram_theme_is_complete() {
 	[[ $(bsdtar -xOf "$theme/noctalia.tdesktop-theme" background.png | wc -c) == 58 ]]
 }
 
+# GRUB replaces a font it does not find and leaves out a missing image, without an error.
+boot_menu_is_complete() {
+	local theme font name color
+	theme=$TMP/grub
+	system/grub/theme.sh "$theme" 1440
+	sed -n 's/.*font[^"]*"\(.*\)"$/\1/p' "$theme/theme.txt" | while read -r font; do
+		grep -qaF "$font" "$theme"/*.pf2
+	done
+	for name in {row,selected}_{nw,n,ne,w,c,e,sw,s,se}; do
+		[[ -s $theme/$name.png ]]
+	done
+	grep -oE '#[0-9A-F]{6}' system/grub/theme.sh | while read -r color; do
+		grep -q "$color" .config/noctalia/palettes/oled.json
+	done
+}
+
 # Fails when an update of Adwaita changes the colors that folder-icons.sh replaces.
 folder_icons_follow_the_palette() {
 	local theme
@@ -241,6 +257,7 @@ check "noctalia templates render from a wallpaper" "noctalia python3 jq luac dif
 	templates_render .config/dotfiles/wallpapers/er-1.jpeg --terminal-colors standard
 check "noctalia templates render from the oled palette" "noctalia python3 jq luac diff" \
 	templates_render --theme-json .config/noctalia/palettes/oled.json
+check "boot menu theme is complete" "magick grub-mkfont fc-query" boot_menu_is_complete
 check "telegram theme is complete" "noctalia bsdtar" \
 	telegram_theme_is_complete .config/dotfiles/wallpapers/er-1.jpeg
 check "folder icons follow a wallpaper" "noctalia gsettings rsvg-convert" \
