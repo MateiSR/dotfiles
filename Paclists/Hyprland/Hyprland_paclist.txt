@@ -11,6 +11,7 @@ hypridle
 hyprland
 hyprpicker
 hyprpm
+kconfig
 libnotify
 libxdg-basedir
 noctalia

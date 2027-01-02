@@ -6,7 +6,7 @@ terminal_colors = "standard"
 
 [theme.templates]
 enable_community_templates = false
-builtin_ids = ["btop", "gtk3", "gtk4", "qt"]
+builtin_ids = ["btop", "gtk3", "gtk4", "kcolorscheme", "qt"]
 
 # The palette format has no orange; templates read colors.orange_source.
 [theme.templates.custom_colors.orange]
@@ -59,6 +59,10 @@ output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"
 [theme.templates.user.spotifast]
 input_path = "templates/spotifast.json"
 output_path = "$XDG_CONFIG_HOME/spotifast/themes/Noctalia.json"
+
+[theme.templates.user.spicetify]
+input_path = "templates/spicetify.ini"
+output_path = "$XDG_CONFIG_HOME/spicetify/Themes/noctalia/color.ini"
 
 [theme.templates.user.zen]
 input_path = "templates/zen.css"
