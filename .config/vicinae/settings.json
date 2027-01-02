@@ -11,5 +11,17 @@
 	},
 	"telemetry": {
 		"system_info": false
+	},
+	"providers": {
+		"clipboard": {
+			"preferences": {
+				"evictionThreshold": "2592000"
+			}
+		},
+		"dictation": {
+			"preferences": {
+				"model": "local:whisper-large-v3-turbo-q5_0"
+			}
+		}
 	}
 }
