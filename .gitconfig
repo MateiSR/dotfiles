@@ -16,5 +16,11 @@
 	algorithm = histogram
 [merge]
 	conflictStyle = zdiff3
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rerere]
+	enabled = true
 [include]
 	path = ~/.config/dotfiles/git.conf
