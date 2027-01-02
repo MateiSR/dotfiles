@@ -29,7 +29,6 @@ qt6ct
 slurp
 wayland-utils
 wl-clipboard
-wlsunset
 wtype
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland

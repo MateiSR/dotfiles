@@ -41,13 +41,6 @@ shortcut = "u"
 action = "reboot"
 shortcut = "r"
 
-[[shell.session.actions]]
-action = "command"
-label = "Hibernate"
-glyph = "snowflake"
-command = "systemctl hibernate"
-shortcut = "h"
-
 [shell.screenshot]
 directory = "~/Pictures/Screenshots"
 
@@ -64,9 +57,26 @@ transition_duration = 300
 directory = "~/.config/dotfiles/wallpapers"
 fill_color = "surface"
 transition = ["fade"]
+transition_duration = 500
 
 [wallpaper.default]
 path = "~/.config/dotfiles/wallpapers/er-1.jpeg"
+
+# These have no color at all, for which the normal scheme falls back to blue.
+[[wallpaper.favorite]]
+path = "~/.config/dotfiles/wallpapers/moonlit-sea.png"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-monochrome"
+
+[[wallpaper.favorite]]
+path = "~/.config/dotfiles/wallpapers/star-trails.png"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-monochrome"
+
+[[wallpaper.favorite]]
+path = "~/.config/dotfiles/wallpapers/torii-moonlight.png"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-monochrome"
 
 [audio]
 # install.sh downloads it. Without it, the freedesktop sounds play.
@@ -77,7 +87,20 @@ sound_volume = 0.3
 enable_ddcutil = true
 minimum_brightness = 0.05
 
+[nightlight]
+enabled = true
+
+[location]
+custom_schedule = true
+sunset = "21:30"
+sunrise = "09:00"
+
 [notification]
+# Under fullscreen apps, not over them.
+layer = "top"
+# The gap between windows.
+offset_x = 4
+offset_y = 4
 background_opacity = 1.0
 show_progress_bar = false
 follow_focused_output = true
@@ -85,12 +108,19 @@ follow_focused_output = true
 [osd]
 background_opacity = 1.0
 position = "bottom_center"
+offset_y = 4
 follow_focused_output = true
 
 # Wine opens every microphone for a moment to test formats, which floods the popup.
 # The bar still shows each capture.
 [osd.kinds]
 privacy = false
+media = false
+
+[hooks]
+logging_out = "~/.config/dotfiles/scripts/close-windows.sh"
+rebooting = "~/.config/dotfiles/scripts/close-windows.sh"
+shutting_down = "~/.config/dotfiles/scripts/close-windows.sh"
 
 [weather]
 enabled = false

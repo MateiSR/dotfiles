@@ -39,11 +39,13 @@ empty_color = "outline_variant"
 [widget.cpu]
 visualization = "none"
 glyph = "cpu"
+label_min_width = 30
 color = "on_surface_variant"
 
 [widget.ram]
 visualization = "none"
 glyph = "stack-2"
+label_min_width = 56
 color = "on_surface_variant"
 
 [widget.vram]
@@ -51,6 +53,7 @@ type = "sysmon"
 stat = "gpu_vram"
 visualization = "none"
 glyph = "cube"
+label_min_width = 30
 color = "on_surface_variant"
 
 [widget.active_window]

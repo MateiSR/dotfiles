@@ -43,7 +43,6 @@ return {
 
 	-- Commands to run at login, after the shared ones in execs.lua.
 	-- autostart = {
-	-- 	"wlsunset -S 09:00 -s 21:30",
 	-- 	"jamesdsp -t",
 	-- 	"wpctl set-volume 87 1",
 	-- },
