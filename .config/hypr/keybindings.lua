@@ -132,6 +132,13 @@ bind(mod .. " + O", "Rotate the split (dwindle)", function()
 	end
 end)
 
+bind(mod .. " + Return", "Swap with the main window", function()
+	hl.dispatch(hl.dsp.layout(is_master() and "swapwithmaster" or "swapsplit"))
+end)
+bind(mod .. " + equal", "Split evenly", function()
+	hl.dispatch(hl.dsp.layout(is_master() and "mfact exact 0.5" or "splitratio 1 exact"))
+end)
+
 for i = 1, 10 do
 	local workspace, key = tostring(i), tostring(i % 10)
 	bind(
