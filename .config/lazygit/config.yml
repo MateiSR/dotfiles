@@ -1,0 +1,7 @@
+git:
+  diffRenderers:
+    - command: delta --paging=never
+      colorArg: always
+gui:
+  theme:
+    selectedLineBgColor: [black]
