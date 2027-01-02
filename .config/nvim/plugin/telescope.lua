@@ -5,17 +5,9 @@ vim.pack.add({
 })
 
 require("telescope").setup({
-	defaults = {
-		borderchars = { "─", "│", "─", "│", "┌", "┐", "┘", "└" },
-	},
 	extensions = {
 		["ui-select"] = {
-			require("telescope.themes").get_dropdown({
-				borderchars = {
-					prompt = { "─", "│", " ", "│", "┌", "┐", "│", "│" },
-					results = { "─", "│", "─", "│", "├", "┤", "┘", "└" },
-				},
-			}),
+			require("telescope.themes").get_dropdown({}),
 		},
 	},
 })

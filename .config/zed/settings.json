@@ -14,7 +14,6 @@
   "icon_theme": "Zed (Default)",
   "vim_mode": true,
   "buffer_font_size": 16,
-  "rounded_selection": false,
   "theme": "Noctalia",
   "ui_font_family": "JetBrainsMono Nerd Font",
   "ui_font_weight": 400,

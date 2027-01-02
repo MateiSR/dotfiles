@@ -30,7 +30,9 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 0,
+		-- As round as Noctalia's panels, with a curve that eases into the edge as on macOS.
+		rounding = 12,
+		rounding_power = 3,
 		shadow = { enabled = false },
 		blur = { enabled = false },
 	},

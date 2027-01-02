@@ -19,7 +19,6 @@ end = [
 thickness = 30
 margin_ends = 0
 radius = 0
-capsule_radius = 0
 shadow = false
 # Not smart_auto_hide, which ignores the delay.
 auto_hide = true

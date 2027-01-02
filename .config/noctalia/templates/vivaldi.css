@@ -1,4 +1,4 @@
-/* The theme engine sets --color* and --radius* inline on #browser, hence the !important. */
+/* The theme engine sets --color* inline on #browser, hence the !important. */
 :root, #browser {
 	--colorBg: {{colors.surface.default.hex}} !important;
 	--colorBgDark: {{colors.surface.default.hex}} !important;
@@ -49,14 +49,6 @@
 	--colorImageBg: {{colors.surface.default.hex}} !important;
 	--colorImageBgAlpha: {{colors.surface.default.hex}} !important;
 	--colorImageBgAlphaHeavy: {{colors.surface.default.hex}} !important;
-
-	--radius: 0px !important;
-	--radiusHalf: 0px !important;
-	--radiusCap: 0px !important;
-	--radiusRound: 0px !important;
-	--radiusRounded: 0px !important;
-	--radiusRoundedLess: 0px !important;
-	--radiusWindow: 0px !important;
 }
 
 #browser {

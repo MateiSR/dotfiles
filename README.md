@@ -50,9 +50,6 @@ keybinds if it reloads in between. `bootstrap.sh` links the files with stow,
 removes links to files that left the repo, and reloads Hyprland and Noctalia.
 `--dry-run` shows what it would do.
 
-lazygit creates an empty `~/.config/lazygit/config.yml` on its first run. If
-`bootstrap.sh` reports that file as a conflict, delete it and run the script again.
-
 `install.sh` is only needed for new or updated packages and plugins.
 
 ## Layout
@@ -103,9 +100,9 @@ An open file dialog closes when the colors change.
   Noctalia, such as Catppuccin or Nord.
 - **Another character:** `wallpaper_scheme` in `theme.toml` decides how strong the colors
   are. `noctalia theme IMAGE --scheme NAME` prints the result without changing anything.
-- **Corners and gaps:** everything is square, set per program. Windows sit 4px apart, and
-  a lone one fills the screen without a border (`general.lua` and `rules.lua` in
-  `.config/hypr`).
+- **Windows:** corners and gray borders in the style of macOS, 4px apart. The grays come
+  from the wallpaper too. A lone window fills the screen without a border (`general.lua`
+  and `rules.lua` in `.config/hypr`).
 
 Terminal programs use the 16 terminal colors, where red and green stay red and green
 with any wallpaper. The other apps get a file rendered from

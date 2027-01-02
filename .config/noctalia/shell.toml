@@ -3,8 +3,6 @@ font_family = "Inter"
 offline_mode = true
 setup_wizard_enabled = false
 polkit_agent = true
-corner_radius_scale = 0
-circular_avatar = false
 # Vicinae keeps the clipboard history.
 clipboard_enabled = false
 
