@@ -161,7 +161,7 @@
 					{ "cursor": "{{colors.terminal_normal_yellow.default.hex}}", "background": "{{colors.terminal_normal_yellow.default.hex}}", "selection": "{{colors.terminal_normal_yellow.default.hex}}40" }
 				],
 				"syntax": {
-					"comment": { "color": "{{colors.on_surface_variant.default.hex}}", "font_style": "italic" },
+					"comment": { "color": "{{colors.terminal_bright_black.default.hex}}", "font_style": "italic" },
 					"keyword": { "color": "{{colors.terminal_normal_magenta.default.hex}}" },
 					"preproc": { "color": "{{colors.terminal_normal_magenta.default.hex}}" },
 					"function": { "color": "{{colors.terminal_normal_blue.default.hex}}" },
@@ -187,8 +187,8 @@
 					"variable.special": { "color": "{{colors.terminal_normal_cyan.default.hex}}" },
 					"operator": { "color": "{{colors.on_surface_variant.default.hex}}" },
 					"punctuation": { "color": "{{colors.on_surface_variant.default.hex}}" },
-					"hint": { "color": "{{colors.on_surface_variant.default.hex}}" },
-					"predictive": { "color": "{{colors.on_surface_variant.default.hex}}" },
+					"hint": { "color": "{{colors.terminal_bright_black.default.hex}}" },
+					"predictive": { "color": "{{colors.terminal_bright_black.default.hex}}" },
 					"embedded": { "color": "{{colors.on_surface.default.hex}}" },
 					"primary": { "color": "{{colors.on_surface.default.hex}}" },
 					"property": { "color": "{{colors.on_surface.default.hex}}" },

@@ -44,7 +44,7 @@ local groups = {
 	WarningMsg = { fg = c.yellow },
 	OkMsg = { fg = c.green },
 
-	Comment = { fg = c.muted, italic = true },
+	Comment = { fg = c.faint, italic = true },
 	String = { fg = c.green },
 	Constant = { fg = c.yellow },
 	Function = { fg = c.accent },
