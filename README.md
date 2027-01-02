@@ -7,6 +7,9 @@ Arch Linux with [Hyprland](https://hypr.land) and
 Neovim. Dark, with the colors taken from the wallpaper and pure black as an option for
 OLED panels.
 
+![Neovim and two terminals, tiled](extras/screenshots/desktop.png)
+![The session menu over the wallpaper](extras/screenshots/session.jpg)
+
 ## Install
 
 Enable `[multilib]` in `/etc/pacman.conf`, then:
@@ -70,6 +73,7 @@ removes links to files that left the repo, and reloads Hyprland and Noctalia.
 | `system/greetd` | The greetd and greeter configs that `--with-greeter` installs |
 | `extras/vivaldi` | Manual setup of the Vivaldi theme |
 | `extras/zen` | Manual setup of the Zen theme |
+| `extras/screenshots` | The pictures above |
 | `extras/wallpapers` | The script that draws the black wallpapers |
 | `tests` | Checks of the configs, the package lists and both scripts |
 
