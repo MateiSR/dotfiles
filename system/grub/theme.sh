@@ -43,6 +43,7 @@ inter=/usr/share/fonts/inter/Inter.ttc
 latin=0x20-0x7e,0xa0-0x17f
 bold=$(fc-query --format '%{index} %{style}\n' "$inter" | sed -n '/ Bold$/ { s///p; q }')
 mkfont --force-autohint --index 0 --name Inter --size "$(px 20)" --range "$latin" --output text.pf2 "$inter"
+mkfont --force-autohint --index 0 --name Inter --size "$(px 15)" --range "$latin" --output small.pf2 "$inter"
 mkfont --index "$bold" --name Clock --size "$(px 72)" --range 0x30-0x39 --output clock.pf2 "$inter"
 mkfont --name Mono --size "$(px 16)" --range "$latin,0x2190-0x2193,0x2500-0x259f,0x25b2-0x25c4" \
 	--output mono.pf2 /usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf
@@ -60,9 +61,9 @@ terminal-border: "$(px 24)"
 
 + label {
   id = "__timeout__"
-  left = 50%-$(px 260)
+  left = 50%-$(px 320)
   top = 50%-$(px 190)
-  width = $(px 520)
+  width = $(px 640)
   height = $(px 90)
   align = "center"
   font = "Clock Bold $(px 72)"
@@ -71,9 +72,9 @@ terminal-border: "$(px 24)"
 }
 
 + boot_menu {
-  left = 50%-$(px 260)
+  left = 50%-$(px 320)
   top = 50%-$(px 60)
-  width = $(px 520)
+  width = $(px 640)
   height = $(px 400)
   item_font = "Inter Regular $(px 20)"
   item_color = "#8E8E93"
@@ -87,5 +88,16 @@ terminal-border: "$(px 24)"
   icon_width = 0
   icon_height = 0
   scrollbar = false
+}
+
++ label {
+  left = 0
+  top = 100%-$(px 60)
+  width = 100%
+  height = $(px 24)
+  align = "center"
+  font = "Inter Regular $(px 15)"
+  color = "#8E8E93"
+  text = "Enter: start     E: edit     C: command line     Esc: back"
 }
 END
