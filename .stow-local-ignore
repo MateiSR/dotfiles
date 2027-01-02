@@ -3,6 +3,6 @@
 .+~
 # Machine-local files, in case they exist in the repo.
 ^/\.config/dotfiles/machine\.lua$
-^/\.config/noctalia/machine\.toml$
+^/\.config/noctalia/zz-machine\.toml$
 ^/\.config/dotfiles/git\.conf$
 ^/\.config/dotfiles/scripts/gs_zipline_conf\.sh$
