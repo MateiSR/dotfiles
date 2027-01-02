@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Links the repo into $HOME. Safe to rerun. --dry-run only reports.
+# Links the repo into $HOME and moves files in the way to a backup folder. Safe to
+# rerun. --dry-run only reports.
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # The repo is both the stow directory and the package, because stow silently
 # links nothing when the stow directory is $HOME, the parent of ~/dotfiles.
 STOW=(stow --no-folding -S -d "$ROOT" -t "$HOME")
-BACKUP_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/matugen-backup
+BACKUP_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backup
 
 # Real files that Matugen generated in $HOME before Noctalia replaced it.
 # Some sit exactly where the repo now has a tracked file.
@@ -41,27 +42,35 @@ esac
 
 command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
 
-outdated=()
+to_move=()
 for file in "${MATUGEN_OUTPUTS[@]}"; do
 	if [[ -f $HOME/$file && ! -L $HOME/$file ]]; then
-		outdated+=("$file")
+		to_move+=("$file")
 	fi
 done
 
-# The outdated files are about to move, so they do not count as conflicts.
-simulate=("${STOW[@]}" --simulate "${outdated[@]/#/--ignore=}" .)
-if ! conflicts=$("${simulate[@]}" 2>&1); then
-	printf '%s\n' "$conflicts" >&2
+# Files that are about to move do not count as conflicts.
+simulate() {
+	"${STOW[@]}" --simulate "${to_move[@]/#/--ignore=}" "$@" . 2>&1
+}
+
+mapfile -t files < <(simulate | sed -n 's/.* over existing target \(.*\) since neither a link nor a directory .*/\1/p')
+to_move+=("${files[@]}")
+
+# What is left are links, which another tool may manage and which can break when moved,
+# and directories, which can hold more than the repo replaces.
+if ! conflicts=$(simulate); then
+	printf '%s\n' "$conflicts" "Nothing was changed. Only files are moved to a backup, so move links and directories yourself." >&2
 	exit 1
 fi
 
 if $dry_run; then
-	"${simulate[@]}" -v
-	((${#outdated[@]} == 0)) || printf 'BACK UP: %s\n' "${outdated[@]}"
+	simulate -v
+	((${#to_move[@]} == 0)) || printf 'BACK UP: %s\n' "${to_move[@]}"
 	exit 0
 fi
 
-for file in "${outdated[@]}"; do
+for file in "${to_move[@]}"; do
 	install -d -- "$(dirname -- "$BACKUP_DIR/$file")"
 	mv -v --backup=numbered -- "$HOME/$file" "$BACKUP_DIR/$file"
 done
@@ -103,3 +112,8 @@ cat <<-'NEXT'
 	  ~/.config/dotfiles/git.conf                     git identity
 	  ~/.config/dotfiles/scripts/gs_zipline_conf.sh   Zipline upload key
 NEXT
+
+if ((${#to_move[@]})); then
+	printf '\nYour old files are now in %s:\n' "$BACKUP_DIR"
+	printf '  %s\n' "${to_move[@]}"
+fi

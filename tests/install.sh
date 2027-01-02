@@ -32,13 +32,13 @@ packages() {
 
 DEFAULT_LISTS=(Apps Coding Fonts Hyprland MMedia Net Print)
 
-# installs "OPTIONS" EXTRA_LISTS...
+# installs "OPTIONS" EXTRA_LISTS..., with $ADDED after the packages of the lists.
 installs() {
 	local options=$1
 	shift
 	# shellcheck disable=SC2086 # options are separate words
 	./install.sh $options
-	grep -Fx "sudo pacman -Syu --needed $(packages "${DEFAULT_LISTS[@]}" "$@")" "$LOG"
+	grep -Fx "sudo pacman -Syu --needed $(packages "${DEFAULT_LISTS[@]}" "$@")${ADDED:-}" "$LOG"
 	grep -Fx "paru -S --needed paru $(packages AUR)" "$LOG"
 	: > "$LOG"
 }
@@ -48,11 +48,30 @@ install_uses_the_lists_of_each_option() {
 	installs ""
 	installs "--gpu amd" Drivers_common Drivers_amd
 	installs "--gpu intel" Drivers_common Drivers_intel
-	installs "--gpu nvidia" Drivers_common Drivers_nvidia
 	installs "--with-xorg" Xorg
 	installs "--with-archiso" ArchISO
 	installs "--with-greeter" Greeter
 	installs "--gpu amd --with-xorg --with-greeter" Drivers_common Drivers_amd Xorg Greeter
+}
+
+install_adds_the_nvidia_module_unless_one_is_prebuilt() {
+	local module
+	fake_system
+	# A system with two kernels, the headers of one, and the module in $MODULE.
+	# shellcheck disable=SC2329 # install.sh calls it
+	pacman() {
+		case $* in
+			"-Qq NVIDIA-MODULE") [[ -n $MODULE ]] && echo "$MODULE" ;;
+			"-Qqo /usr/lib/modules/"*) printf '%s\n' linux linux-cachyos ;;
+			"-T linux-headers linux-cachyos-headers") echo linux-cachyos-headers; return 127 ;;
+			*) command pacman "$@" ;;
+		esac
+	}
+	export -f pacman
+	for module in "" nvidia-open-dkms; do
+		MODULE=$module ADDED=" nvidia-open-dkms linux-cachyos-headers" installs "--gpu nvidia" Drivers_common Drivers_nvidia
+	done
+	MODULE=linux-cachyos-nvidia-open installs "--gpu nvidia" Drivers_common Drivers_nvidia
 }
 
 install_full_run() {
@@ -76,13 +95,13 @@ install_dry_run_changes_nothing() {
 	snapshot > "$TMP/before"
 	./install.sh --dry-run --gpu nvidia --with-xorg --with-archiso --with-greeter
 	diff "$TMP/before" <(snapshot)
-	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -Q |curl |rustup default$)' "$LOG"
+	absent -v '^(pacman-conf --repo-list|pacman -Sp |pacman -[QT]|curl |rustup default$)' "$LOG"
 }
 
 install_reports_all_problems_before_any_change() {
 	local output
 	fake_system
-	put .config/hypr/hyprland.lua mine
+	mkdir -p "$HOME/.config/hypr/hyprland.lua"
 	snapshot > "$TMP/before"
 	if output=$(REPOS="core extra" MISSING=vicinae-bin ./install.sh 2>&1); then false; fi
 	grep "enable \[multilib\]" <<<"$output"
@@ -126,6 +145,7 @@ if ((EUID == 0)); then
 	skip "install.sh" "it does not run as root"
 else
 	check "install uses the lists of each option" "stow diff" install_uses_the_lists_of_each_option
+	check "install adds the NVIDIA module unless one is prebuilt" "stow diff" install_adds_the_nvidia_module_unless_one_is_prebuilt
 	check "install runs to the end, twice" "stow diff" install_full_run
 	check "install --dry-run changes nothing" "stow diff" install_dry_run_changes_nothing
 	check "install reports all problems before any change" "stow diff" install_reports_all_problems_before_any_change

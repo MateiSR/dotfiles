@@ -74,7 +74,7 @@ bootstrap_prunes_stale_links() {
 bootstrap_backs_up_matugen_outputs() {
 	local file backup
 	new_home
-	backup=$HOME/.local/state/dotfiles/matugen-backup
+	backup=$HOME/.local/state/dotfiles/backup
 	for file in .config/starship.toml .config/gtk-3.0/gtk.css .config/kitty/matugen.conf; do
 		put "$file" "old $file"
 	done
@@ -85,20 +85,51 @@ bootstrap_backs_up_matugen_outputs() {
 	done
 }
 
-bootstrap_stops_on_conflict() {
+bootstrap_backs_up_files_in_the_way() {
+	local backup output
+	new_home
+	backup=$HOME/.local/state/dotfiles/backup
+	put .local/state/dotfiles/backup/.gitconfig older
+	put .gitconfig mine
+	put .config/hypr/hyprland.lua mine
+	put .config/hypr/unrelated.lua mine
+	# A file where the repo has a directory.
+	put .config/kitty mine
+	output=$(./bootstrap.sh)
+	repo_is_linked "$REPO"
+	[[ $(< "$backup/.gitconfig") == mine && $(< "$backup/.gitconfig.~1~") == older ]]
+	[[ $(< "$backup/.config/hypr/hyprland.lua") == mine ]]
+	[[ $(< "$backup/.config/kitty") == mine ]]
+	[[ $(< "$HOME/.config/hypr/unrelated.lua") == mine ]]
+	tail -n 4 <<<"$output" | grep -F "$backup"
+	tail -n 3 <<<"$output" | grep -Fx "  .config/hypr/hyprland.lua"
+}
+
+bootstrap_stops_on_links_and_directories() {
+	local output
 	new_home
 	put .config/hypr/hyprland.lua mine
 	put .config/starship.toml old
+	put other/init.lua mine
+	ln -s ../other "$HOME/.config/nvim"
+	mkdir -p "$HOME/.config/kitty/kitty.conf"
 	snapshot > "$TMP/before"
-	if ./bootstrap.sh; then false; fi
+	if output=$(./bootstrap.sh 2>&1); then false; fi
+	grep "stow: .config/nvim$" <<<"$output"
+	grep "directory target .config/kitty/kitty.conf$" <<<"$output"
+	absent "hyprland.lua|starship.toml" <<<"$output"
 	diff "$TMP/before" <(snapshot)
 }
 
 bootstrap_dry_run_changes_nothing() {
+	local output
 	new_home
 	put .config/starship.toml old
+	put .config/hypr/hyprland.lua mine
 	snapshot > "$TMP/before"
-	./bootstrap.sh --dry-run
+	output=$(./bootstrap.sh --dry-run)
+	grep -Fx "BACK UP: .config/starship.toml" <<<"$output"
+	grep -Fx "BACK UP: .config/hypr/hyprland.lua" <<<"$output"
 	diff "$TMP/before" <(snapshot)
 }
 
@@ -107,5 +138,6 @@ check "bootstrap links a repo in the home directory" "stow diff" bootstrap_links
 check "bootstrap a second time changes nothing" "stow diff" bootstrap_is_repeatable
 check "bootstrap removes links to deleted files only" "stow diff" bootstrap_prunes_stale_links
 check "bootstrap backs up old Matugen outputs" "stow diff" bootstrap_backs_up_matugen_outputs
-check "bootstrap stops on a conflict before any change" "stow diff" bootstrap_stops_on_conflict
+check "bootstrap backs up files in the way" "stow diff" bootstrap_backs_up_files_in_the_way
+check "bootstrap stops on links and directories in the way before any change" "stow diff" bootstrap_stops_on_links_and_directories
 check "bootstrap --dry-run changes nothing" "stow diff" bootstrap_dry_run_changes_nothing

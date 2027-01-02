@@ -1,5 +1,3 @@
 lib32-nvidia-utils
 libva-nvidia-driver
-linux-headers
-nvidia-open-dkms
 nvidia-utils

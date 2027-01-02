@@ -63,6 +63,15 @@ done
 mapfile -t official_packages < <(cd Paclists/Hyprland && sort -u "${lists[@]/%/_paclist.txt}")
 mapfile -t aur_packages < Paclists/Hyprland/AUR_paclist.txt
 
+# A prebuilt module, such as linux-cachyos-nvidia-open, conflicts with the DKMS one.
+if [[ ${lists[*]} == *Drivers_nvidia* && $(pacman -Qq NVIDIA-MODULE 2>/dev/null) == ?(nvidia-open-dkms) ]]; then
+	# DKMS needs the headers of each kernel. Only missing ones are added, because those of
+	# a self-built kernel are in no repo.
+	mapfile -t kernels < <(pacman -Qqo /usr/lib/modules/*/pkgbase)
+	mapfile -t headers < <(pacman -T "${kernels[@]/%/-headers}")
+	official_packages+=(nvidia-open-dkms "${headers[@]}")
+fi
+
 problems=()
 
 check_packages() {
