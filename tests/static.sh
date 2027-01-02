@@ -10,6 +10,7 @@ files() {
 shell_syntax() { files '*.sh' | xargs -0 -n1 bash -n; }
 shell_lint() { files '*.sh' | xargs -0 shellcheck --exclude=SC1091; }
 fish_syntax() { files '*.fish' | xargs -0 -n1 fish -n; }
+noctalia_plugins_lint() { noctalia plugins lint .config/noctalia/plugins/* | grep -qx '0 errors, 0 warnings'; }
 lua_syntax() { { files '*.lua'; files '*.lua.example'; } | xargs -0 -n1 luac -p; }
 
 toml_syntax() {
@@ -229,4 +230,5 @@ check "folder icons follow the oled palette" "noctalia gsettings rsvg-convert" \
 check "hyprland binds and event handlers run" "stow lua Hyprland" hyprland_callbacks_run
 check "programs started by hyprland and hypridle are in the paclists" "stow lua Hyprland" started_programs_are_listed
 check "noctalia msg commands exist" "noctalia" noctalia_commands_exist
+check "noctalia plugins lint" "noctalia" noctalia_plugins_lint
 check "noctalia and hyprland configs validate" "stow noctalia Hyprland" configs_validate

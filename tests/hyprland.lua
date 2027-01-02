@@ -32,6 +32,7 @@ hl = build("HL.API")
 local left = { name = "DP-5", width = 2560, height = 1440, scale = 1, transform = 0 }
 local right = { name = "HDMI-A-2", width = 1920, height = 1080, scale = 1.5, transform = 1 }
 local layout, monitor, window
+local unplugged = false
 local callbacks, bound, submap = {}, {}, ""
 
 function hl.config(values)
@@ -49,6 +50,15 @@ function hl.get_active_window()
 end
 function hl.get_monitor(direction)
 	return direction == "l" and monitor == right and left or direction == "r" and monitor == left and right or nil
+end
+function hl.get_monitors()
+	return unplugged and { left } or { right, left }
+end
+-- Without a monitor that is connected, the real one turns every monitor off.
+function hl.dsp.dpms(options)
+	local name = options.monitor
+	assert(name == left.name or name == right.name and not unplugged, "dpms for a monitor that is not there")
+	return {}
 end
 function hl.dispatch(dispatcher)
 	assert(dispatcher, "hl.dispatch() got nothing")
@@ -87,7 +97,21 @@ for _, active in ipairs({ left, right }) do
 			for _, callback in ipairs(callbacks) do
 				monitor, layout = active, name
 				window = floating ~= "none" and { floating = floating, monitor = active } or nil
-				callback()
+				callback(active)
+			end
+		end
+	end
+end
+
+-- Immersive mode on and off, and again with only the primary left.
+if immersive_toggle then
+	for _, gone in ipairs({ false, true }) do
+		unplugged = gone
+		for _ = 1, 2 do
+			immersive_toggle()
+			immersive_apply()
+			for _, callback in ipairs(callbacks) do
+				callback(left)
 			end
 		end
 	end

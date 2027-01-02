@@ -93,5 +93,11 @@ privacy = false
 enabled = false
 
 [plugins]
-# offline_mode does not cover these: the default sources are git repos cloned at startup.
-source = []
+enabled = ["matei/immersive"]
+
+# Only this directory. offline_mode does not cover the default sources, which are git
+# repos cloned at startup.
+[[plugins.source]]
+name = "dotfiles"
+kind = "path"
+location = "~/.config/noctalia/plugins"

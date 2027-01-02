@@ -174,10 +174,90 @@ bind(
 )
 
 if machine.primary and machine.secondary then
-	bind("ALT + Tab", "Focus the other monitor", function()
-		local on_primary = hl.get_active_monitor().name == machine.primary
-		hl.dispatch(hl.dsp.focus({ monitor = on_primary and machine.secondary or machine.primary }))
+	-- The connected monitors: the primary, the secondary, then any other.
+	local function monitors()
+		local rank, names = { [machine.primary] = 1, [machine.secondary] = 2 }, {}
+		for _, monitor in ipairs(hl.get_monitors()) do
+			table.insert(names, monitor.name)
+		end
+		table.sort(names, function(a, b)
+			local rank_a, rank_b = rank[a] or 3, rank[b] or 3
+			return rank_a < rank_b or rank_a == rank_b and a < b
+		end)
+		return names
+	end
+
+	-- Immersive mode keeps every monitor but the primary off until Alt+Tab focuses it. Its
+	-- state is a file, because a reload starts a new Lua state: "on" or "off", then the
+	-- primary, whose bar has the button. The file exists only while there are other monitors.
+	local state = os.getenv("XDG_RUNTIME_DIR") .. "/immersive"
+	local function immersive()
+		local file = io.open(state)
+		local value = file and file:read("l")
+		return value, file and file:close()
+	end
+	local function set_immersive(value)
+		local file = assert(io.open(state, "w"))
+		file:write(value, "\n", machine.primary)
+		file:close()
+		hl.exec_cmd("noctalia msg plugin matei/immersive:widget all refresh")
+	end
+
+	local function light_others(focused)
+		local on = immersive() == "on"
+		for _, name in ipairs(monitors()) do
+			if name ~= machine.primary then
+				local action = on and name ~= focused and "disable" or "enable"
+				hl.dispatch(hl.dsp.dpms({ action = action, monitor = name }))
+			end
+		end
+	end
+	-- Global for hypridle, which turns every monitor back on.
+	function immersive_apply()
+		light_others(hl.get_active_monitor().name)
+	end
+	-- Global for the button in the bar.
+	function immersive_toggle()
+		local value = immersive()
+		if value then
+			set_immersive(value == "on" and "off" or "on")
+			immersive_apply()
+		end
+	end
+
+	-- A monitor is still listed while it is being removed.
+	local function monitors_changed(removed)
+		local others = 0
+		for _, name in ipairs(monitors()) do
+			if name ~= machine.primary and name ~= removed then
+				others = others + 1
+			end
+		end
+		if others == 0 then
+			os.remove(state)
+		elseif not immersive() then
+			set_immersive("off")
+		end
+	end
+	monitors_changed()
+	hl.on("monitor.added", function()
+		monitors_changed()
 	end)
+	hl.on("monitor.removed", function(monitor)
+		monitors_changed(monitor.name)
+	end)
+
+	bind("ALT + Tab", "Focus the next monitor", function()
+		local names, active = monitors(), hl.get_active_monitor().name
+		for i, name in ipairs(names) do
+			if name == active then
+				local next = names[i % #names + 1]
+				hl.dispatch(hl.dsp.focus({ monitor = next }))
+				light_others(next)
+			end
+		end
+	end)
+	bind(mod .. " + SHIFT + I", "Keep the other monitors dark", immersive_toggle)
 end
 
 bind(mod .. " + F12", "Send all keys to the window", hl.dsp.submap("passthru"))

@@ -11,6 +11,7 @@ end = [
   "battery_2",
   "volume",
   "caffeine",
+  "immersive",
   "notifications",
   "clock",
   "session",
@@ -78,6 +79,10 @@ device = "BAT1"
 
 [widget.volume.actions]
 right = "exec pavucontrol"
+
+# Shows itself on the primary monitor while others are connected: see keybindings.lua.
+[widget.immersive]
+type = "matei/immersive:widget"
 
 [widget.clock]
 format = "{:%a %d %b  %H:%M}"

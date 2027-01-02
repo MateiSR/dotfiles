@@ -22,7 +22,8 @@ return {
 
 	-- Main output: X11 primary and first in the workspace order.
 	-- primary = "DP-1",
-	-- With both set, Alt+Tab jumps between the two.
+	-- With both set, Alt+Tab goes through the monitors, these two first, and
+	-- Super+Shift+I keeps all but the primary off until Alt+Tab focuses them.
 	-- secondary = "HDMI-A-1",
 
 	-- Sets the NVIDIA environment variables.

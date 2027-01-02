@@ -129,7 +129,8 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 | `Super` `1` to `0` | Workspaces 1 to 10 of the current monitor; with `Shift`, move the window there. 6 to 10 exist only while in use |
 | `Super` `Space` | Switch between the master and dwindle layouts |
 | `Super` `X` | Pin the bar of the focused monitor, or let it hide |
-| `Alt` `Tab` | Switch between the two monitors |
+| `Alt` `Tab` | Focus the next monitor |
+| `Super` `Shift` `I` | Immersive mode: every monitor but the primary stays off until `Alt` `Tab` focuses it. Also a button in the primary's bar, next to caffeine |
 | `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text |
 | `Alt` `Print` / `Ctrl` `Print` | Screenshot the window / the monitor |
 | `Super` `Shift` `Print` | Start or stop recording the screen |
