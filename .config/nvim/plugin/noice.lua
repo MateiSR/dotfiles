@@ -3,6 +3,8 @@ vim.pack.add({
 	"https://github.com/MunifTanjim/nui.nvim",
 })
 
+local square = { border = { style = "single" } }
+
 require("noice").setup({
 	lsp = {
 		override = {
@@ -12,9 +14,15 @@ require("noice").setup({
 	},
 	presets = {
 		bottom_search = true,
-		command_palette = true,
+		command_palette = { views = { cmdline_popupmenu = square } },
 		long_message_to_split = true,
-		lsp_doc_border = true,
+		lsp_doc_border = { views = { hover = square } },
+	},
+	views = {
+		popup = square,
+		cmdline_popup = square,
+		cmdline_input = square,
+		confirm = square,
 	},
 	routes = {
 		{ filter = { event = "msg_show", kind = "bufwrite" }, opts = { skip = true } },

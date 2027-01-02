@@ -13,7 +13,7 @@ vim.diagnostic.config({
 		},
 	},
 	float = {
-		border = "rounded",
+		border = "single",
 		source = true,
 	},
 })

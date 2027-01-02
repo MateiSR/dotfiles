@@ -20,6 +20,9 @@
 	--arrowpanel-color: {{colors.on_surface.default.hex}} !important;
 	--arrowpanel-border-color: {{colors.outline_variant.default.hex}} !important;
 
+	--zen-border-radius: 0px !important;
+	--zen-webview-border-radius: 0px !important;
+
 	--toolbox-textcolor: {{colors.on_surface.default.hex}} !important;
 	--toolbar-color: {{colors.on_surface.default.hex}} !important;
 }

@@ -9,4 +9,5 @@ vim.pack.add({
 	"https://github.com/avante-corp/avante.nvim",
 })
 
+require("dressing").setup({ input = { border = "single" } })
 require("avante").setup({ provider = "copilot" })
