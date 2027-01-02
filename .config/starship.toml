@@ -1,4 +1,4 @@
-format = "$directory$git_branch$git_status$nodejs$rust$golang$php$line_break$character"
+format = "$directory$git_branch$git_status$nodejs$python$rust$golang$php$cmd_duration$line_break$character"
 
 [character]
 success_symbol = "[🞈](white)"
@@ -22,6 +22,10 @@ format = "([$all_status$ahead_behind]($style) )"
 style = "dimmed white"
 format = "([node $version]($style) )"
 
+[python]
+style = "dimmed white"
+format = "([python $version( \\($virtualenv\\))]($style) )"
+
 [rust]
 style = "dimmed white"
 format = "([rust $version]($style) )"
@@ -33,3 +37,7 @@ format = "([go $version]($style) )"
 [php]
 style = "dimmed white"
 format = "([php $version]($style) )"
+
+[cmd_duration]
+style = "dimmed white"
+format = "[$duration]($style) "

@@ -4,6 +4,7 @@ btop
 discord
 eza
 fastfetch
+fd
 filezilla
 firefox
 fish

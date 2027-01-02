@@ -145,8 +145,8 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 
 ## Terminal
 
-kitty runs fish, zellij is the multiplexer, and `git diff` goes through delta. All of
-them use the terminal colors.
+kitty runs fish, zellij is the multiplexer, and `git diff` and lazygit go through delta.
+All of them use the terminal colors.
 
 - `vv` opens the `dev` session: Neovim, a console and btop in tabs. `vv -r` recreates
   it, `vv -k` ends it.
@@ -154,6 +154,9 @@ them use the terminal colors.
   unlocks it.
 - `Ctrl` `H` `J` `K` `L` moves between Neovim splits and on into the next zellij pane.
   The way back is `Alt` `H` `J` `K` `L`, as zellij cannot bind keys per program.
+- `Ctrl` `R` searches the history, `Ctrl` `T` inserts a file, `Alt` `C` changes the directory.
+- In the scroll mode of zellij (`Ctrl` `G`, then `S`), `[` and `]` jump between prompts and
+  `C` copies the output of the last command.
 - zellij saves its sessions. `zellij ls` also lists the ended ones, and
   `zellij attach NAME` restores one.
 

@@ -1,9 +1,8 @@
 set -gx LANG en_US.UTF-8
 set -gx EDITOR /usr/bin/nvim
 set -gx MANPAGER 'nvim +Man!'
-set -gx GPG_TTY (tty)
 set -gx BAT_THEME ansi
-set -gx FZF_DEFAULT_OPTS '--color=base16'
+set -gx FZF_DEFAULT_OPTS '--color=base16,bg+:0,gutter:0,pointer:111,marker:111,hl:111,hl+:111'
 fish_add_path --path --move ~/.local/bin ~/.bun/bin
 set -g fish_greeting
 set -g fish_key_bindings fish_vi_key_bindings
@@ -57,17 +56,19 @@ function cx
     cd $argv; and la
 end
 function fcd
-    set -l dir (find . -type d -not -path '*/.*' | fzf); and cd $dir; and la
+    set -l dir (fd --type d | fzf); and cd $dir; and la
 end
 function f
-    set -l file (find . -type f -not -path '*/.*' | fzf); and wl-copy $file
+    set -l file (fd --type f | fzf); and wl-copy $file
 end
 function fv
-    set -l file (find . -type f -not -path '*/.*' | fzf); and nvim $file
+    set -l file (fd --type f | fzf); and nvim $file
 end
 
 if status is-interactive
+    set -gx GPG_TTY (tty)
     starship init fish | source
     zoxide init fish | source
+    fzf --fish | source
     alias cd='z'
 end

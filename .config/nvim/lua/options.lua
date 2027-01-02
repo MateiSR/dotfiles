@@ -1,4 +1,6 @@
 vim.g.mapleader = " "
+-- No plugin here needs Python, but the one that python-black installs would start it every time.
+vim.g.loaded_python3_provider = 0
 
 vim.opt.expandtab = true
 vim.opt.tabstop = 2
