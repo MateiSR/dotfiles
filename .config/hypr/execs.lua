@@ -14,6 +14,7 @@ local commands = {
 	"gsettings set org.gnome.desktop.interface font-name 'Inter 11'",
 	"gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'",
 	"gsettings set org.gnome.desktop.sound theme-name modern-minimal-ui-sounds",
+	"gsettings set org.gnome.desktop.wm.preferences button-layout ':close'",
 	-- Outside Plasma, KDE apps ignore the qt6ct colors and turn light without this.
 	"kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme noctalia",
 
