@@ -157,6 +157,21 @@ templates_render() {
 	lua_syntax
 }
 
+# Telegram skips a color whose name is not defined further up, and only writes that to its log.
+telegram_theme_is_complete() {
+	local theme
+	export XDG_CONFIG_HOME=$TMP/telegram
+	theme=$XDG_CONFIG_HOME/telegram-desktop
+	mkdir -p "$theme"
+	template_config "$theme" > "$TMP/templates.toml"
+	noctalia theme "$@" --config "$TMP/templates.toml"
+	mv "$theme/telegram.tdesktop-theme" "$theme/colors.tdesktop-theme"
+	awk -F '[:;] *' '/^[a-z]/ { if ($2 !~ /^#/ && !seen[$2]) { print; bad = 1 } seen[$1] = 1 } END { exit bad }' "$theme/colors.tdesktop-theme"
+	.config/dotfiles/scripts/telegram-theme.sh
+	bsdtar -xOf "$theme/noctalia.tdesktop-theme" colors.tdesktop-theme | cmp - "$theme/colors.tdesktop-theme"
+	[[ $(bsdtar -xOf "$theme/noctalia.tdesktop-theme" background.png | wc -c) == 58 ]]
+}
+
 # Fails when an update of Adwaita changes the colors that folder-icons.sh replaces.
 folder_icons_follow_the_palette() {
 	local theme
@@ -226,6 +241,8 @@ check "noctalia templates render from a wallpaper" "noctalia python3 jq luac dif
 	templates_render .config/dotfiles/wallpapers/er-1.jpeg --terminal-colors standard
 check "noctalia templates render from the oled palette" "noctalia python3 jq luac diff" \
 	templates_render --theme-json .config/noctalia/palettes/oled.json
+check "telegram theme is complete" "noctalia bsdtar" \
+	telegram_theme_is_complete .config/dotfiles/wallpapers/er-1.jpeg
 check "folder icons follow a wallpaper" "noctalia gsettings rsvg-convert" \
 	folder_icons_follow_the_palette .config/dotfiles/wallpapers/er-1.jpeg
 check "folder icons follow the oled palette" "noctalia gsettings rsvg-convert" \

@@ -77,6 +77,12 @@ output_path = "$XDG_CONFIG_HOME/vivaldi/mods/noctalia.css"
 input_path = "templates/vencord.css"
 output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"
 
+# Telegram reloads the packed theme by itself, once it was chosen in its settings.
+[theme.templates.user.telegram]
+input_path = "templates/telegram.tdesktop-theme"
+output_path = "$XDG_CONFIG_HOME/telegram-desktop/colors.tdesktop-theme"
+post_hook = "~/.config/dotfiles/scripts/telegram-theme.sh"
+
 # Spotifast watches this folder and lists the themes by file name.
 [theme.templates.user.spotifast]
 input_path = "templates/spotifast.json"
