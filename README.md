@@ -8,7 +8,11 @@ Neovim. Dark, with the colors taken from the wallpaper and pure black as an opti
 OLED panels.
 
 ![Neovim and two terminals, tiled](extras/screenshots/desktop.png)
-![The session menu over the wallpaper](extras/screenshots/session.jpg)
+![The main menu and the wallpaper picker](extras/screenshots/noctalia.jpg)
+
+| Boot menu | Login screen |
+| --- | --- |
+| ![Boot menu with a countdown](extras/screenshots/boot-menu.png) | ![Login screen with the password and the session](extras/screenshots/login.png) |
 
 ## Install
 
@@ -212,7 +216,8 @@ The login screen follows the wallpaper and colors by itself whenever they change
 For that, `--with-greeter` allows your user to run this one sync without a password.
 The first sync comes with the next change. `noctalia msg greeter-sync` syncs at once,
 but only if Noctalia started after the greeter was installed.
-The greeter starts Hyprland by default. Its settings are in
+The greeter starts Hyprland by default; the list under the password has the other
+desktops. Its settings are in
 `system/greetd/greeter.toml`; the first version found is kept as
 `/var/lib/noctalia-greeter/greeter.toml.orig`.
 
