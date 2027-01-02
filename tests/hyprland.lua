@@ -32,15 +32,18 @@ hl = build("HL.API")
 local left = { name = "DP-5", width = 2560, height = 1440, scale = 1, transform = 0 }
 local right = { name = "HDMI-A-2", width = 1920, height = 1080, scale = 1.5, transform = 1 }
 local layout, monitor, window
+local zoom = 1
 local unplugged = false
 local callbacks, bound, submap = {}, {}, ""
 
 function hl.config(values)
 	layout = values.general and values.general.layout or layout
+	zoom = values.cursor and values.cursor.zoom_factor or zoom
 end
 function hl.get_config(key)
-	assert(key == "general.layout", "the stand-in does not know " .. key)
-	return layout
+	local value = ({ ["general.layout"] = layout, ["cursor.zoom_factor"] = zoom, ["binds.scroll_event_delay"] = 300 })[key]
+	assert(value, "the stand-in does not know " .. key)
+	return value
 end
 function hl.get_active_monitor()
 	return monitor
@@ -87,6 +90,7 @@ function hl.bind(keys, action)
 	if type(action) == "function" then
 		table.insert(callbacks, action)
 	end
+	return { set_enabled = function() end }
 end
 
 dofile(home .. "/.config/hypr/hyprland.lua")

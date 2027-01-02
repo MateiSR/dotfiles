@@ -158,6 +158,7 @@ which `install.sh` downloads to `~/.local/share/sounds`.
 | `Print` | Screenshot a region; `Shift` uploads it, `Super` draws on it, `Super` `Ctrl` copies its text |
 | `Alt` `Print` / `Ctrl` `Print` | Screenshot the window / the monitor |
 | `Super` `Shift` `Print` | Start or stop recording the screen |
+| `Super` `Z` | Zoom into the screen around the mouse. The wheel changes the level, `Escape` leaves |
 | `Super` `Escape` | Lock |
 | `Ctrl` `Alt` `Delete` | Session menu, then `L` lock, `E` log out, `S` shut down, `U` suspend, `R` reboot |
 

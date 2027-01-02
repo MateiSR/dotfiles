@@ -10,7 +10,7 @@ local function bind(keys, description, action, options)
 	for name, value in pairs(options or {}) do
 		described[name] = value
 	end
-	hl.bind(keys, type(action) == "string" and hl.dsp.exec_cmd(action) or action, described)
+	return hl.bind(keys, type(action) == "string" and hl.dsp.exec_cmd(action) or action, described)
 end
 
 local function is_master()
@@ -60,6 +60,42 @@ bind(
 )
 bind(mod .. " + W", "Change wallpaper", "noctalia msg panel-toggle wallpaper")
 bind(mod .. " + I", "Keep the screen awake", "noctalia msg caffeine-toggle")
+
+-- While zoomed, the wheel sets the level and Escape leaves. A submap would turn off all
+-- other binds.
+local zoom_binds = {}
+local scroll_delay = hl.get_config("binds.scroll_event_delay")
+
+local function zoom(factor)
+	local zoomed = factor > 1.1
+	hl.config({
+		cursor = { zoom_factor = zoomed and math.min(factor, 10) or 1 },
+		-- Hyprland ignores a bind for a moment after each notch, and the window would scroll.
+		binds = { scroll_event_delay = zoomed and 0 or scroll_delay },
+	})
+	for _, zoom_bind in ipairs(zoom_binds) do
+		zoom_bind:set_enabled(zoomed)
+	end
+end
+
+local function zoom_by(step)
+	return function()
+		zoom(hl.get_config("cursor.zoom_factor") * step)
+	end
+end
+
+bind(mod .. " + Z", "Zoom in or out, then scroll to change the level", function()
+	zoom(hl.get_config("cursor.zoom_factor") > 1 and 1 or 2)
+end)
+zoom_binds = {
+	bind("mouse_up", "Zoom in, while zoomed", zoom_by(1.25)),
+	bind("mouse_down", "Zoom out, while zoomed", zoom_by(1 / 1.25)),
+	bind("Escape", "Stop zooming", function()
+		zoom(1)
+	end),
+}
+zoom(1)
+
 bind("CTRL + ALT + Delete", "Lock, log out, power off", "noctalia msg panel-toggle session")
 bind(mod .. " + Escape", "Lock", "noctalia msg session lock")
 bind("XF86ScreenSaver", "Lock", "noctalia msg session lock")
