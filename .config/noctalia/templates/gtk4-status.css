@@ -1,0 +1,8 @@
+:root {
+    --success-color: {{colors.terminal_normal_green.default.hex}};
+    --success-bg-color: {{colors.terminal_normal_green.default.hex}};
+    --success-fg-color: {{colors.surface.default.hex}};
+    --warning-color: {{colors.terminal_normal_yellow.default.hex}};
+    --warning-bg-color: {{colors.terminal_normal_yellow.default.hex}};
+    --warning-fg-color: {{colors.surface.default.hex}};
+}

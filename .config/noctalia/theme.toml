@@ -6,7 +6,7 @@ terminal_colors = "standard"
 
 [theme.templates]
 enable_community_templates = false
-builtin_ids = ["btop", "gtk3", "gtk4", "kcolorscheme", "qt"]
+builtin_ids = ["gtk3", "gtk4", "kcolorscheme"]
 
 # The palette format has no orange; templates read colors.orange_source.
 [theme.templates.custom_colors.orange]
@@ -34,6 +34,23 @@ post_hook = "pkill -USR1 -x kitty || true"
 input_path = "templates/nvim.lua"
 output_path = "$XDG_CONFIG_HOME/nvim/noctalia.lua"
 post_hook = "pkill -USR1 -x nvim || true"
+
+# The built-in GTK 4 colors have no green or yellow for success and warnings.
+[theme.templates.user.gtk4-status]
+input_path = "templates/gtk4-status.css"
+output_path = "$XDG_CONFIG_HOME/gtk-4.0/status.css"
+
+# Not named noctalia: the cleanup of the built-in template cuts that name out of btop.conf.
+[theme.templates.user.btop]
+input_path = "templates/btop.theme"
+output_path = "$XDG_CONFIG_HOME/btop/themes/wallpaper.theme"
+post_hook = "pkill -USR2 -x btop || true"
+
+[theme.templates.user.qt]
+input_path = "templates/qtct.conf"
+output_path = ["$XDG_CONFIG_HOME/qt5ct/colors/noctalia.conf", "$XDG_CONFIG_HOME/qt6ct/colors/noctalia.conf"]
+# Open apps watch these folders, but not the colors folder in them.
+post_hook = "touch ~/.config/qt5ct ~/.config/qt6ct"
 
 [theme.templates.user.zathura]
 input_path = "templates/zathurarc"
